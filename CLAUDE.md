@@ -37,7 +37,7 @@
 (https://docs.google.com/document/d/1DCnPylRb8FxVGlckjMBmAHUVITbVs6ggioZugO2JwJo).
 Грамовки й правила вже перенесені в `CAT`, `GN`, `plan()`, `mealWarn()`, `dayWarn()`.
 
-## Наступні кроки
-1. Створити публічний репозиторій `moya-tarilka`, покласти `index.html`, увімкнути GitHub Pages (branch main, root).
-2. Дати власниці посилання для @BotFather.
-3. Подальші зміни — редагувати `index.html` і пушити; сайт оновиться сам.
+## Розміщення
+- Репозиторій: https://github.com/kovalchukdaryna/moya-tarilka (гілка main)
+- Сайт (GitHub Pages): https://kovalchukdaryna.github.io/moya-tarilka/ — це посилання для @BotFather.
+- Оновлення: змінити `index.html`, закомітити й запушити — сайт оновиться за 1–2 хвилини.
