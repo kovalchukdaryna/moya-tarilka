@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя тарілка</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, soft and encouraging, like a coach's notebook
+   IDEA the dinner plate and the water glass on a milky lavender tablecloth
+   PICTURE a plate filled by today's food groups + a glass that fills with water
+   COLOUR milky white ground, lavender field, deep lavender accent, periwinkle water
+   TYPE Nunito 900 for titles and figures, Nunito for text
+   LAYOUT plate + glass band on top, meals below; bottom tab bar on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fdfbff,#15121c);--ink:light-dark(#2b2340,#efeaf8);--mut:light-dark(#6f6585,#b0a6c6);--line:light-dark(#ece5f6,#2e2840);--card:light-dark(#f7f2fd,#1e1929);--field:light-dark(#e7ddf8,#2a2243);--fieldInk:light-dark(#2b2340,#f3eefc);--acc:light-dark(#8467cf,#a58cec);--accInk:light-dark(#6a4fb8,#cbb9ff);--water:#7b9cf0;--ok:light-dark(#4b8a68,#7fcfa2);--warn:light-dark(#b0573a,#f0a487)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-weight:900;line-height:1.08;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(28px,5vw,40px)}
+h2{font-size:24px;margin-bottom:12px}
+h3{font-size:18px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(16px,4vw)}
+.band{background:var(--field);color:var(--fieldInk);padding:18px 0 22px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+.datenav{display:flex;align-items:center;gap:6px}
+.datenav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--accInk);font-size:22px;font-weight:900}
+.datenav button:focus-visible{outline:3px solid var(--acc)}
+.dlabel{font-weight:800;font-size:17px;min-width:9em;text-align:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:clamp(12px,3vw,32px);align-items:center;margin-top:14px}
+.plate{max-width:300px;width:100%;justify-self:center}
+.plate svg{width:100%;height:auto;display:block}
+.glass{display:flex;flex-direction:column;align-items:center;gap:6px}
+.glass svg{width:96px;height:150px}
+.wnum{font-weight:900;font-size:22px;white-space:nowrap}
+.wsub{font-size:13px;opacity:.85;white-space:nowrap;text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.wbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.wbtns button{min-height:44px;padding:0 14px;border-radius:22px;border:0;background:var(--bg);color:var(--accInk);font-weight:800;box-shadow:0 2px 6px rgba(90,60,150,.10)}
+.wbtns select{min-height:44px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--fieldInk) 22%,transparent);padding:0 12px;background:transparent;color:var(--fieldInk)}
+.wbtns select option{color:#13201b}
+.daytypes{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.whosel{min-height:40px;border-radius:20px;border:1.5px solid color-mix(in srgb,var(--fieldInk) 22%,transparent);background:var(--bg);color:var(--ink);font-weight:800;padding:0 10px}
+.whosel option{color:#13201b}
+.chip{min-height:38px;padding:0 12px;border-radius:19px;border:1.5px solid color-mix(in srgb,var(--fieldInk) 22%,transparent);background:transparent;color:var(--fieldInk);font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+main.wrap{padding-top:22px}
+section{margin-bottom:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:800}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--mut)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+input,select,textarea{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+textarea{padding:10px;width:100%;min-height:120px;font-size:14px}
+.meal h3{display:flex;align-items:center;gap:8px}
+.meal input[type=time]{width:6.6em;padding:0 6px}
+.meal .row{gap:8px}
+.items{list-style:none;padding:0;margin:10px 0}
+.items li{display:grid;grid-template-columns:12px minmax(0,1fr) 5.5em 44px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.items li:last-child{border-bottom:0}
+.items .g{width:100%;text-align:right}
+.items .x{width:44px;height:44px;border:0;background:transparent;color:var(--mut);font-size:22px}
+.iname{line-height:1.25}
+.iname small{display:block;color:var(--mut);font-size:13px}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 5.5em auto;gap:8px;position:relative}
+.add .grp{grid-column:1/-1}
+.sugg{position:absolute;left:0;right:0;top:46px;z-index:5;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;max-height:280px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.sugg button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;min-height:44px}
+.sugg button:hover,.sugg button:focus{background:var(--card)}
+.sugg small{color:var(--mut);margin-left:auto;white-space:nowrap}
+.warns{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
+.warns li{padding:4px 0 4px 22px;position:relative;color:var(--warn)}
+.warns li::before{content:"";position:absolute;left:4px;top:11px;width:10px;height:10px;border-radius:50%;background:currentColor}
+.warns li.ok{color:var(--ok)}
+.warns li.info{color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:28px;font-weight:900;line-height:1.1;white-space:nowrap}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0}
+.check input{width:24px;height:24px;min-height:0;flex:none;margin-top:1px;accent-color:var(--acc)}
+.wlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wlist span{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:2px 4px 2px 10px;font-size:14px;white-space:nowrap}
+.wlist button{border:0;background:transparent;width:30px;height:30px;color:var(--mut);font-size:18px}
+.banner .sp{flex:1 1 220px}
+.banner{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:10;padding-bottom:env(safe-area-inset-bottom,0)}
+.tabs button{border:0;background:transparent;min-height:60px;font-weight:800;font-size:14px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button[aria-current=true]{color:var(--accInk)}
+.tabs svg{width:24px;height:24px}
+.fig{position:relative;height:220px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font-size:13px;fill:var(--mut)}
+.hist{width:100%;border-collapse:collapse;font-size:15px}
+.hist th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;padding:6px 6px;border-bottom:1px solid var(--line)}
+.hist td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.hist tr.click{cursor:pointer}
+.hist tr.click:hover{background:var(--card)}
+.num{text-align:right;white-space:nowrap}
+.meter{height:10px;border-radius:5px;background:var(--line);overflow:hidden;min-width:60px}
+.meter i{display:block;height:100%;background:var(--water)}
+.rules h3{margin:18px 0 6px}
+.rules ul{margin:0;padding-left:20px}
+.rules li{margin:3px 0}
+.scroll{overflow-x:auto}
+.form{display:grid;gap:12px;max-width:520px}
+.form label{display:grid;gap:4px;font-weight:700}
+.form label.check{display:flex;gap:10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#2b2340;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw}
+.toast button{background:transparent;border:0;color:#cbb9ff;font-weight:800;min-height:36px}
+.gjump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.gjump button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+.gcard{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);scroll-margin-top:12px}
+.ghead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 14px;background:color-mix(in srgb,var(--gc) 26%,var(--bg));border-bottom:3px solid var(--gc)}
+.ghead h3{margin:0;font-size:18px}
+.gnote{margin:10px 14px 0;font-size:14px;color:var(--mut)}
+.glist{list-style:none;margin:6px 0 8px;padding:0 14px}
+.glist li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px}
+.glist li:last-child{border-bottom:0}
+.glist b{font-weight:800;white-space:nowrap}
+.add .pick{grid-column:1/-1;border-style:dashed;color:var(--accInk)}
+.picker{grid-column:1/-1;border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--bg)}
+.pgrps{display:flex;flex-wrap:wrap;gap:6px}
+.pgrps button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 10px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);font-size:14px;font-weight:700}
+.pgrps button[aria-pressed=true]{background:color-mix(in srgb,var(--gc) 30%,var(--bg));border-color:var(--gc)}
+.pitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:6px}
+.pitems button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.pitems small{color:var(--mut);white-space:nowrap;flex:none}
+.hide{display:none!important}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr) 104px}.glass svg{width:78px;height:122px}.wnum{font-size:19px}.hist .hm{display:none}.add{grid-template-columns:minmax(0,1fr) 5em}.add .addb{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.wfill{transition:y .6s ease,height .6s ease}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabs" aria-label="Розділи">
+  <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>Сьогодні</button>
+  <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Історія</button>
+  <button data-tab="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Правила</button>
+  <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Профіль</button>
+</nav>
+<div id="toast" class="toast hide" role="status"><span id="tmsg"></span><button id="tundo">Скасувати</button></div>
+
+<script>
+{
+/* ---------- довідники з методики ---------- */
+const G={
+  P:['Білки','#d9788a'],PF:['Білки + жири','#b0607a'],CS:['Вуглеводи довгої дії','#e8b45f'],CF:['Швидкі вуглеводи','#e58fbf'],
+  CK:['Вуглеводна клітковина','#f0a27a'],V:['Клітковина (овочі)','#86c196'],K:['Консервація овочева','#a7c98a'],F:['Жири','#e2cc6e'],
+  T:['Трансжири','#a8998c'],D:['Молочне','#8fb6e6'],S:['Перші страви','#d49a78'],N:['Напівфабрикати','#c2a27f'],
+  M:['Майонезні салати','#b9a0dc'],X:['Фастфуд','#9e7cc9'],B:['Напої','#86c1d4'],O:['Інше','#b5adbf']};
+// [назва, група, мін г, макс г, вуглевод: 0 ні, 1 довгої дії, 2 швидкий, 3 вуглеводна клітковина]
+const CAT=[
+['Гречка','CS',150,250,1],['Рис','CS',150,250,1],['Булгур','CS',150,250,1],['Макарони твердих сортів','CS',150,250,1],['Каша вівсяна','CS',150,250,1],['Каша (інша)','CS',150,250,1],['Картопля','CS',150,250,1],['Хліб сірий / чорний','CS',50,100,1],['Лаваш','CS',50,100,1],
+['Торт, тістечко, цукерки','CF',0,70,2],['Морозиво','CF',0,70,2],['Мед, варення, згущене молоко','CF',0,50,2],['Сирок глазурований','CF',0,70,2],['Йогурт з добавками','CF',0,70,2],['Солодкі пластівці','CF',0,70,2],['Чіпси, сухарики, попкорн','CF',0,50,2],['Мівіна','CF',0,70,2],['Халва, кисіль, желе','CF',0,50,2],
+['Банан','CK',0,150,3],['Яблуко','CK',0,200,3],['Апельсин / мандарин','CK',0,200,3],['Груша','CK',0,200,3],['Слива','CK',0,200,3],['Ананас','CK',0,200,3],['Виноград','CK',0,150,3],['Манго','CK',0,150,3],['Ягоди (полуниця, малина, голубика, черешня)','CK',200,300,3],['Диня','CK',0,200,3],['Кавун','CK',150,250,3],['Ківі (до 2 шт)','CK',0,150,3],['Буряк варений','CK',0,200,3],['Морква / корейська морква','CK',0,200,3],['Сухофрукти','CK',70,100,3],['Ізюм','CK',0,70,3],
+['Курятина','P',200,350,0],['Індичка','P',150,300,0],['Кролик','P',200,300,0],['Перепілка','P',200,300,0],['Біла риба','P',200,350,0],['Річкова риба запечена','P',0,300,0],['Річкова риба смажена','P',150,200,0],['Яйця (1 шт ≈ 60 г)','P',120,240,0],['Субпродукти (печінка, шлунки, серця)','P',200,300,0],['Креветки','P',0,300,0],['Морепродукти','P',200,350,0],['Мідії','P',200,300,0],['Холодець','P',200,350,0],['Язик','P',0,300,0],['Тунець у власному соку','P',150,300,0],['Котлети, фрикадельки','P',150,200,0],['Тушонка з білого м’яса','P',0,200,0],['Квасоля, горох, сочевиця, нут','P',0,0,0],['Уха','P',250,300,0],
+['Свинина','PF',100,150,0],['Яловичина / телятина','PF',150,250,0],['Конина','PF',150,200,0],['Козятина','PF',0,200,0],['Качка, гуска','PF',100,150,0],['Червона риба','PF',100,150,0],['Скумбрія запечена','PF',200,250,0],['Скумбрія копчена','PF',0,150,0],['Оселедець','PF',150,200,0],['Шпроти, салака','PF',150,200,0],['Сардина','PF',100,150,0],['Кілька в томаті','PF',0,100,0],['Печінка тріски','PF',50,70,0],['Ікра','PF',100,250,0],['Риба копчена','PF',150,200,0],['Консерви рибні','PF',100,150,0],['Джерки (сушене м’ясо)','PF',100,150,0],['Ковбаса копчена (гарний склад)','PF',150,250,0],['Ковбаски для грилю (гарний склад)','PF',150,250,0],['Сосиски (гарний склад, до 2 шт)','PF',0,150,0],['Шинка','PF',100,250,0],['Сиров’ялена ковбаса','PF',0,100,0],['Домашня ковбаса','PF',100,250,0],['Зельц','PF',100,250,0],['Курячий рулет','PF',100,250,0],['Хамон, балик','PF',0,150,0],['Паштет м’ясний / печінковий','PF',0,150,0],['Ліверка, кров’янка','PF',150,200,0],['Тушонка з червоного м’яса','PF',100,200,0],
+['Олія','F',0,15,0],['Горіхи','F',0,40,0],['Насіння','F',30,50,0],['Авокадо','F',100,120,0],['Сало','F',0,30,0],['Вершкове масло','F',0,15,0],['Кокосове масло','F',0,15,0],
+['Маргарин, спред','T',0,30,0],['Ковбаса варена','T',0,30,0],['Сосиски (поганий склад)','T',0,30,0],['Майонез','T',0,30,2],['Кетчуп, соуси','T',0,30,2],['Плавлений сир, намазки','T',0,30,0],
+['Свіжі овочі (огірок, помідор, перець)','V',200,350,0],['Капуста (будь-яка), броколі','V',200,350,0],['Гарбуз','V',150,300,0],['Кабачки, баклажани запечені','V',300,350,0],['Гриби','V',0,150,0],['Редька','V',0,200,0],['Зелень (рукола, шпинат, кріп, айсберг)','V',300,400,0],
+['Квашена капуста','K',150,250,0],['Морська капуста','K',0,150,0],['Чука','K',70,100,0],['Соління (без цукру)','K',0,200,0],['Тушкована капуста','K',0,200,0],['Вінегрет','K',200,250,0],['Закрутка-салат, ікра баклажанна','K',0,100,0],['Зелений горошок','K',0,300,0],['Кукурудза консервована (пів банки)','K',0,170,0],['Квашені яблука','K',100,150,0],
+['Кисломолочний сир (творог)','D',200,350,0],['Молоко','D',0,250,0],['Кефір, ряжанка','D',200,350,0],['Сир твердий, фета, брі','D',30,50,0],['Тофу','D',0,50,0],['Сметана (1 ложка)','D',0,30,0],
+['Борщ, суп, капусняк','S',200,300,1],['Курячий бульйон (без картоплі)','S',200,300,0],['Окрошка','S',0,300,1],['Розсольник','S',200,300,1],
+['Вареники з м’ясом / сиром','N',200,250,1],['Пельмені','N',200,250,1],['Вареники овочеві','N',0,200,1],['Вареники солодкі','N',0,150,2],['Чебуреки, хачапурі','N',0,200,1],['Зрази','N',150,300,1],['Голубці','N',200,250,1],
+['Олів’є та інші майонезні салати','M',100,150,1],['Цезар','M',200,250,1],['Печінковий торт','M',150,200,1],['Лазанья','M',0,150,1],
+['Шаурма','X',0,0,1],['Піца, бургер, суші, хот-дог','X',0,0,1],['Картопля фрі','X',0,100,2],['Пиріжки','X',0,100,1],
+['Кава з молоком, какао, матча','B',0,0,0],['Солодкі напої, сік','B',0,150,2],['Компот, узвар','B',0,150,3],['Томатний сік домашній','B',0,300,0],['Алкоголь (лише в читміл)','B',0,0,2]];
+const WHO=[['f','Жінка'],['m','Чоловік'],['preg','Вагітна жінка'],['nurse','Годуюча мама']];
+const whoOf=p=>p.sex==='m'?'m':(p.status==='preg'||p.status==='nurse'?p.status:'f');
+const setWho=(p,v)=>{if(v==='m'){p.sex='m';p.status='none'}else{p.sex='f';p.status=v==='f'?'none':v}};
+const GN={CS:'Дають енергію і насичують. Лише 1 у тарілці.',CF:'Усе, де є цукор. Не більше 50–70 г.',CK:'Фрукти, ягоди, коренеплоди. Не рахуються як звичайні вуглеводи. Де більше цукру — їмо менше.',P:'Біле м’ясо, біла риба, яйця, субпродукти. 200–300 г у тарілці.',PF:'Червоне м’ясо, червона риба, ковбасні вироби з гарним складом.',F:'Жири — на 2-му прийомі. Горіхи 40 г, авокадо 100–120 г за день.',T:'Маргарин, соуси, ковбаси з поганим складом — до 30 г.',V:'Усе, що росте над землею. Мають бути в кожному прийомі.',K:'Взимку замінює свіжі овочі. Лише без цукру.',D:'Чим жирніше, тим краще. Солодка молочка — це вуглевод.',S:'Це вуглевод: 200 г гущі. Доповнюємо овочами та білком.',N:'Тісто — це вуглевод. Обов’язково додаємо овочі та білок.',M:'До салату — білок та овочі 300 г.',X:'Це вуглеводи — краще в читміл.',B:'Солодкі напої — це вуглевод, лише в прийом їжі.'};
+const range=c=>c[3]?(c[2]?c[2]+'–':'до ')+(c[3]+plan().extra)+' г':'—';
+const DAYT={normal:'Звичайний',protein:'Білковий',carb:'Вуглеводний',dairy:'Молочний',cheat:'Читміл'};
+const DRINK=[['Вода',1],['Тепла вода',1],['Чай',1],['Мінеральна без добавок',1],['Березовий сік (чистий)',1],['Кава',0]];
+
+/* ---------- стан ---------- */
+const LS='moya-tarilka-v1';
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parseKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const nowHM=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TODAY=keyOf(new Date());
+
+function demo(){
+  const S={profile:{name:'',sex:'f',weight:78,status:'none',phase:'loss',active:false},days:{},demo:true,updated:0};
+  const mk=(n,g)=>{const c=CAT.find(x=>x[0]===n);return {n,g,grp:c[1],c:c[4],min:c[2],max:c[3]}};
+  const w=[85.2,84.6,84.1,83.9,83.2,83.0,82.4];
+  for(let i=6;i>=0;i--){const k=addDays(TODAY,-i);
+    S.days[k]={type:i===3?'protein':'normal',weight:w[6-i],ritual:[true,true,i!==2],
+      water:[['07:30',250,'Тепла вода'],['07:40',250,'Тепла вода'],['11:00',500,'Вода'],['14:00',250,'Чай'],['16:30',500,'Вода']].slice(0,i===0?3:5).map(x=>({t:x[0],ml:x[1],k:x[2]})),
+      meals:i===0?[{id:uid(),kind:'meal',time:'09:10',items:[mk('Яйця (1 шт ≈ 60 г)',120),mk('Гречка',180),mk('Свіжі овочі (огірок, помідор, перець)',250),mk('Сир твердий, фета, брі',30)]}]
+      :[{id:uid(),kind:'meal',time:'09:00',items:[mk('Яйця (1 шт ≈ 60 г)',120),mk(i===3?'Квашена капуста':'Рис',i===3?200:170),mk('Свіжі овочі (огірок, помідор, перець)',250)]},
+        {id:uid(),kind:'meal',time:i===2?'19:40':'17:30',items:[mk('Курятина',250),mk('Капуста (будь-яка), броколі',300),mk('Олія',10)].concat(i===2?[mk('Хліб сірий / чорний',60)]:[])}]};
+  }
+  return S;
+}
+let S=null;
+try{S=JSON.parse(localStorage.getItem(LS))}catch(e){}
+if(!S||!S.days)S=demo();
+let cur=TODAY,tab='today',undoSnap=null,openAdd=null;
+const day=k=>(S.days[k]||(S.days[k]={type:'normal',weight:null,ritual:[false,false,false],water:[],meals:[]}));
+
+let saveT=null;
+function save(){S.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}cloudSave();tgSave()}
+function commit(msg){undoSnap=undoSnap||null;save();render();if(msg)toast(msg)}
+function snap(){undoSnap=JSON.stringify(S)}
+function toast(msg){const t=document.getElementById('toast');document.getElementById('tmsg').textContent=msg;t.classList.remove('hide');clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.add('hide');undoSnap=null},5000)}
+document.getElementById('tundo').onclick=()=>{if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;save();render()}document.getElementById('toast').classList.add('hide')};
+
+/* ---------- план за профілем ---------- */
+function plan(){const p=S.profile,w=+p.weight||0;
+  if(p.phase==='keep')return{meals:3,snack:false,carbMeals:2,carbPlate:1,plate:[600,700],extra:0,txt:'Утримання ваги: 3 прийоми їжі (або 2 прийоми з порцією +20%).'};
+  if(p.status==='preg'||p.status==='nurse')return{meals:3,snack:'білковий 100–150 г',carbMeals:2,carbPlate:1,plate:[600,700],extra:0,txt:(p.status==='preg'?'Вагітність':'Годування')+': 3 прийоми їжі, вуглеводи двічі на день (один — довгої дії), білковий перекус 100–150 г.'};
+  if(p.sex==='m')return{meals:3,snack:'м’ясний 250 г',carbMeals:2,carbPlate:2,plate:[650,800],extra:100,txt:'Чоловік: 3 прийоми їжі + м’ясний перекус 250 г, вуглеводи двічі на день (до 2 у тарілці), грамовка +50–100 г. Схуд на 10 кг — перекус прибираємо.'};
+  const big=w>=100||p.active;
+  return{meals:2,snack:big?'білковий':false,carbMeals:1,carbPlate:1,plate:[600,700],extra:0,txt:'Активне схуднення: 2 прийоми їжі'+(big?' + перекус (вага від 100 кг або висока активність)':', без перекусів')+'. Вуглевод — лише в 1 прийом і лише 1 у тарілці.'};
+}
+function waterGoal(){const w=+S.profile.weight||0;if(!w)return{goal:2000,lo:2000,hi:2000};return{goal:Math.max(2000,Math.round(w*35/50)*50),lo:Math.round(w*30/50)*50,hi:Math.round(w*40/50)*50}}
+const waterMl=d=>d.water.filter(x=>(DRINK.find(r=>r[0]===x.k)||[0,1])[1]).reduce((a,x)=>a+x.ml,0);
+const isCarb=i=>i.c===1||i.c===2;
+const isMain=m=>m.kind==='meal';
+
+function mealWarn(m,d){const pl=plan(),out=[],it=m.items;if(!it.length)return out;
+  const carbs=it.filter(isCarb);
+  if(isMain(m)&&d.type!=='carb'&&d.type!=='cheat'&&carbs.length>pl.carbPlate)out.push(`У тарілці ${carbs.length} вуглеводи — має бути ${pl.carbPlate===1?'лише 1':'не більше 2'}`);
+  if(m.time>='19:00'&&d.type!=='cheat'){out.push(carbs.length?'Пізній прийом (після 19:00) — замість вуглеводів обирайте білки та овочі':'Прийом після 19:00 — краще не пізніше 19:00')}
+  if(isMain(m)&&d.type!=='cheat'&&!it.some(i=>i.grp==='V'||i.grp==='K'))out.push('Додайте овочі — вони мають бути в кожному прийомі їжі');
+  for(const i of it){if(i.max&&i.g>i.max+pl.extra)out.push(`${i.n}: ${i.g} г — рекомендовано ${i.min?i.min+'–':'до '}${i.max+pl.extra} г`)}
+  const plate=it.filter(i=>i.grp!=='CK'&&i.grp!=='B').reduce((a,i)=>a+i.g,0);
+  if(isMain(m)&&plate>pl.plate[1]+pl.extra)out.push(`Тарілка ${plate} г — орієнтир ${pl.plate[0]}–${pl.plate[1]} г`);
+  if(it.some(i=>i.grp==='B'&&i.c===2)&&it.some(i=>i.grp!=='B'&&isCarb(i)))out.push('Солодкий напій — лише коли в тарілці немає вуглеводів');
+  if(it.some(i=>i.grp==='B'&&/Кава/.test(i.n))&&!isMain(m))out.push('Кава з молоком, какао, матча — це перекус; пийте їх лише в прийом їжі');
+  if(d.type==='protein'&&it.some(i=>isCarb(i)||i.grp==='CK'&&!/Ягоди/.test(i.n)))out.push('Білковий день: лише білки та овочі (ягоди до 100 г, свинина до 100 г)');
+  if(d.type==='carb'){if(it.some(i=>(i.grp==='P'||i.grp==='PF')&&!/Яйця/.test(i.n)))out.push('Вуглеводний день: вуглеводи довгої дії та овочі, з білків — лише до 2 яєць');if(it.some(i=>i.c===2))out.push('Вуглеводний день: без цукру та швидких вуглеводів')}
+  if(d.type==='dairy'&&it.some(i=>!['D','V','CK'].includes(i.grp)))out.push('Молочний день: молочне 180–300 г, овочі, фрукти/ягоди до 100 г');
+  if(m.kind==='snack'&&!pl.snack&&d.type!=='cheat')out.push('На активному схудненні — без перекусів');
+  return out;
+}
+function dayWarn(k){const d=day(k),pl=plan(),out=[];
+  const main=d.meals.filter(m=>isMain(m)&&m.items.length),sn=d.meals.filter(m=>m.kind==='snack'&&m.items.length);
+  if(main.length>pl.meals)out.push(`Прийомів їжі ${main.length} — за планом ${pl.meals}`);
+  const cm=main.filter(m=>m.items.some(isCarb)).length,lim=d.type==='carb'?2:pl.carbMeals;
+  if(d.type!=='cheat'&&cm>lim)out.push(`Вуглеводи в ${cm} прийомах — можна лише в ${lim===1?'1 прийом':lim+' прийоми'}`);
+  const fast=d.meals.flatMap(m=>m.items).filter(i=>i.c===2).reduce((a,i)=>a+i.g,0);
+  if(d.type!=='cheat'&&fast>70)out.push(`Швидких вуглеводів ${fast} г — не більше 50–70 г`);
+  for(let i=1;i<=3;i++)if(S.days[addDays(k,-i)]?.type==='cheat'&&d.type!=='protein'){out.push('Після читмілу — 3 дні білки та овочі, без вуглеводів (позначте «Білковий день»)');break}
+  if(d.type==='cheat'){for(let i=1;i<14;i++)if(S.days[addDays(k,-i)]?.type==='cheat'){out.push('Читміл — раз на 2 тижні, попередній був '+i+' дн. тому');break}}
+  const mon=k.slice(0,7),cnt=t=>Object.entries(S.days).filter(([kk,v])=>kk.slice(0,7)===mon&&v.type===t).length;
+  if(d.type==='carb'&&cnt('carb')>4)out.push(`Вуглеводних днів цього місяця ${cnt('carb')} — не більше 4`);
+  if(d.type==='dairy'&&cnt('dairy')>4)out.push(`Молочних днів цього місяця ${cnt('dairy')} — не більше 4`);
+  return{out,main:main.length,snacks:sn.length};
+}
+
+/* ---------- картинка: тарілка і склянка ---------- */
+function plateSvg(d,pl){const tot={};let sum=0;
+  for(const m of d.meals)for(const i of m.items){tot[i.grp]=(tot[i.grp]||0)+i.g;sum+=i.g}
+  const R=78,C=2*Math.PI*R;let off=0,segs='';
+  for(const g of Object.keys(G))if(tot[g]){const len=tot[g]/sum*C;segs+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G[g][1]}" stroke-width="30" stroke-dasharray="${len.toFixed(1)} ${(C-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 100 100)"/>`;off+=len}
+  const main=d.meals.filter(m=>isMain(m)&&m.items.length).length;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Тарілка дня: ${main} з ${pl.meals} прийомів, ${sum} г">
+  <ellipse cx="104" cy="108" rx="96" ry="94" fill="rgba(90,60,150,.14)"/>
+  <circle cx="100" cy="100" r="97" fill="#fffdff"/><circle cx="100" cy="100" r="97" fill="none" stroke="#e4daf3" stroke-width="2"/>
+  <circle cx="100" cy="100" r="${R}" fill="none" stroke="#f3eefa" stroke-width="30"/>${segs}
+  <circle cx="100" cy="100" r="62" fill="#ffffff"/><circle cx="100" cy="100" r="62" fill="none" stroke="#ece5f6" stroke-width="1.5"/>
+  <text x="100" y="98" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="38" fill="#2b2340">${main}/${pl.meals}</text>
+  <text x="100" y="120" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="13" fill="#6f6585">прийоми їжі</text>
+  <text x="100" y="137" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="12" fill="#6f6585">${sum} г за день</text></svg>`;
+}
+function glassSvg(ml,goal){const r=Math.min(1,ml/goal),top=14,bot=140,h=(bot-top)*r,y=bot-h;
+  return `<svg viewBox="0 0 100 150" role="img" aria-label="Вода ${ml} з ${goal} мл"><defs><clipPath id="gl"><path d="M14 12 L86 12 L78 142 Q77 146 72 146 L28 146 Q23 146 22 142 Z"/></clipPath>
+  <linearGradient id="wg" x1="0" x2="1"><stop offset="0" stop-color="#a9c0fa"/><stop offset="1" stop-color="#7b9cf0"/></linearGradient></defs>
+  <path d="M14 12 L86 12 L78 142 Q77 146 72 146 L28 146 Q23 146 22 142 Z" fill="rgba(255,255,255,.55)"/>
+  <g clip-path="url(#gl)"><rect class="wfill" x="0" y="${y.toFixed(1)}" width="100" height="${(h+10).toFixed(1)}" fill="url(#wg)"/><rect x="0" y="${y.toFixed(1)}" width="100" height="4" fill="#d6e1ff"/></g>
+  <path d="M14 12 L86 12 L78 142 Q77 146 72 146 L28 146 Q23 146 22 142 Z" fill="none" stroke="#b9a6e4" stroke-width="3"/>
+  <path d="M24 22 L30 130" stroke="rgba(255,255,255,.55)" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- екрани ---------- */
+const fmtDate=k=>{const d=parseKey(k);const s=d.toLocaleDateString('uk-UA',{weekday:'long',day:'numeric',month:'long'});return k===TODAY?'Сьогодні, '+s.split(', ').pop():s.charAt(0).toUpperCase()+s.slice(1)};
+const app=document.getElementById('app');
+
+function renderToday(){const d=day(cur),pl=plan(),wg=waterGoal(),ml=waterMl(d),dw=dayWarn(cur);
+  const groups=[...new Set(d.meals.flatMap(m=>m.items.map(i=>i.grp)))];
+  let h=`<div class="band"><div class="wrap">
+   <div class="top"><h1>Моя тарілка</h1>
+    <div class="datenav"><button data-a="prev" aria-label="Попередній день">‹</button><span class="dlabel">${esc(fmtDate(cur))}</span><button data-a="next" aria-label="Наступний день" ${cur>=TODAY?'disabled style="opacity:.35"':''}>›</button></div></div>
+   <div class="row" style="margin-top:10px"><label for="whosel" style="font-weight:700">Хто:</label><select id="whosel" class="whosel" data-a="whosel">${WHO.map(([v,l])=>`<option value="${v}" ${whoOf(S.profile)===v?'selected':''}>${l}</option>`).join('')}</select><span class="small" style="opacity:.9">${esc(plan().txt.split(':')[0])}: ${plan().meals} прийоми${plan().snack?' + перекус':''}</span></div>
+   <div class="daytypes" role="group" aria-label="Тип дня">${Object.entries(DAYT).map(([k,v])=>`<button class="chip" data-a="dtype" data-v="${k}" aria-pressed="${d.type===k}">${v}</button>`).join('')}</div>
+   <div class="hero"><div class="plate">${plateSvg(d,pl)}</div>
+    <div class="glass">${glassSvg(ml,wg.goal)}<div class="wnum">${(ml/1000).toFixed(2).replace('.',',')} л</div><div class="wsub">з ${(wg.goal/1000).toFixed(1).replace('.',',')} л${ml>=wg.goal?' — норма!':''}</div></div></div>
+   ${groups.length?`<div class="legend">${groups.map(g=>`<span><i class="dot" style="background:${G[g][1]}"></i>${G[g][0]}</span>`).join('')}</div>`:''}
+   <div class="wbtns"><button data-a="water" data-v="250">+ склянка 250</button><button data-a="water" data-v="500">+ 500 мл</button><button data-a="water" data-v="100">+ 100</button>
+    <select id="drink" aria-label="Що п’єте">${DRINK.map(r=>`<option>${r[0]}</option>`).join('')}</select></div>
+  </div></div><main class="wrap">`;
+  if(S.demo)h+=`<div class="banner"><span class="sp">Це приклад заповненого тижня, щоб було видно, як усе працює.</span><button class="btn pri" data-a="cleardemo">Почати з чистого аркуша</button></div>`;
+  h+=`<section><div class="stats">
+   <div class="stat"><b>${dw.main} з ${pl.meals}</b><span class="mut small">прийомів їжі</span></div>
+   <div class="stat"><b>${dw.snacks}</b><span class="mut small">перекусів${pl.snack?' (можна: '+esc(pl.snack)+')':' (не плануємо)'}</span></div>
+   <div class="stat"><b>${Math.round(ml/wg.goal*100)}%</b><span class="mut small">води, ще ${Math.max(0,wg.goal-ml)} мл</span></div>
+   <div class="stat"><label class="mut small" for="wt">Вага сьогодні, кг</label><input id="wt" inputmode="decimal" value="${d.weight??''}" placeholder="—" style="width:100%;font-weight:900;font-size:20px"></div></div>
+   <ul class="warns">${dw.out.map(w=>`<li>${esc(w)}</li>`).join('')}${!dw.out.length&&d.meals.some(m=>m.items.length)?'<li class="ok">День іде за правилами</li>':''}</ul></section>`;
+  h+=`<section><h2>Прийоми їжі</h2>`;
+  d.meals.forEach((m,mi)=>{const mw=mealWarn(m,d);const n=d.meals.slice(0,mi+1).filter(x=>x.kind===m.kind).length;
+    const tot=m.items.reduce((a,i)=>a+i.g,0);
+    h+=`<div class="card meal"><div class="row"><h3>${m.kind==='snack'?'Перекус'+(n>1?' '+n:''):n+'-й прийом'}</h3><input type="time" aria-label="Час" data-a="mtime" data-m="${m.id}" value="${esc(m.time)}"><span class="sp"></span><button class="btn ghost" style="padding:0 6px" data-a="mdel" data-m="${m.id}">Видалити</button></div>
+     <ul class="items">${m.items.map((i,ii)=>`<li><i class="dot" style="background:${G[i.grp]?.[1]||'#999'}"></i><span class="iname">${esc(i.n)}<small>${G[i.grp]?.[0]||''}${i.max?` · ${i.min?i.min+'–':'до '}${i.max+plan().extra} г`:''}</small></span><input class="g" inputmode="numeric" aria-label="Грами" data-a="ig" data-m="${m.id}" data-i="${ii}" value="${i.g}"><button class="x" aria-label="Прибрати" data-a="idel" data-m="${m.id}" data-i="${ii}">×</button></li>`).join('')||'<li style="display:block" class="mut small">Ще порожньо — додайте, що з’їли</li>'}</ul>
+     ${m.items.length?`<p class="small mut" style="margin:-4px 0 10px;text-align:right">Разом ${tot} г</p>`:''}<div class="add" data-m="${m.id}"><input id="q-${m.id}" placeholder="Що з’їли? (гречка, курка…)" autocomplete="off" data-a="q" data-m="${m.id}"><input id="g-${m.id}" inputmode="numeric" placeholder="г" aria-label="Грами"><button class="btn pri addb" data-a="iadd" data-m="${m.id}">Додати</button>
+      <select class="grp" id="grp-${m.id}" aria-label="Група продукту">${Object.entries(G).map(([k,v])=>`<option value="${k}" ${k==='O'?'selected':''}>${v[0]}</option>`).join('')}</select><div class="sugg hide" id="s-${m.id}"></div><button class="btn pick" data-a="popen" data-m="${m.id}">Обрати з груп продуктів</button><div class="picker hide" id="p-${m.id}"></div></div>
+     <ul class="warns">${mw.map(w=>`<li>${esc(w)}</li>`).join('')}${!mw.length&&m.items.length?'<li class="ok">Тарілка за правилами</li>':''}</ul></div>`});
+  h+=`<div class="row"><button class="btn pri" data-a="madd" data-v="meal">+ Прийом їжі</button><button class="btn" data-a="madd" data-v="snack">+ Перекус</button></div></section>`;
+  h+=`<section><h2>Ранок і вода</h2><div class="card">
+   ${['1–2 склянки теплої води одразу після пробудження','Через 10 хвилин — ще одна склянка','Через 15 хвилин після води — кава або сніданок'].map((t,i)=>`<label class="check"><input type="checkbox" data-a="rit" data-i="${i}" ${d.ritual[i]?'checked':''}><span>${t}</span></label>`).join('')}
+   <p class="small mut" style="margin:6px 0 0">Норма води — 30–40 мл на 1 кг ваги${S.profile.weight?`: для вас ${wg.lo}–${wg.hi} мл`:''}. Чай і чиста мінеральна рахуються, кава — ні.</p>
+   <div class="wlist">${d.water.map((x,i)=>`<span>${esc(x.t)} · ${esc(x.k)} ${x.ml} мл<button aria-label="Прибрати" data-a="wdel" data-i="${i}">×</button></span>`).join('')}</div></div></section></main>`;
+  app.innerHTML=h;
+}
+
+function renderHistory(){const keys=Object.keys(S.days).filter(k=>k<=TODAY).sort().reverse(),wg=waterGoal(),pl=plan();
+  const ws=keys.filter(k=>S.days[k].weight).map(k=>[k,+S.days[k].weight]).reverse();
+  const mon=TODAY.slice(0,7),cnt=t=>keys.filter(k=>k.slice(0,7)===mon&&S.days[k].type===t).length;
+  const lastCheat=keys.find(k=>S.days[k].type==='cheat');
+  const nextCheat=lastCheat?addDays(lastCheat,14):null;
+  const lost=ws.length>1?(ws[0][1]-ws[ws.length-1][1]):0;
+  app.innerHTML=`<div class="band"><div class="wrap"><h1>Історія</h1><p style="margin:6px 0 0">${ws.length>1?(lost>=0?`Мінус ${lost.toFixed(1).replace('.',',')} кг`:`Плюс ${(-lost).toFixed(1).replace('.',',')} кг`)+` з ${esc(fmtShort(ws[0][0]))}`:'Записуйте вагу на екрані «Сьогодні», і тут з’явиться графік'}</p></div></div>
+  <main class="wrap"><section><h2>Вага</h2><div class="card"><div class="fig" id="wfig"><svg id="wsvg"></svg></div></div></section>
+  <section><h2>Цей місяць</h2><div class="stats">
+   <div class="stat"><b>${cnt('carb')} з 4</b><span class="mut small">вуглеводних днів</span></div>
+   <div class="stat"><b>${cnt('dairy')} з 4</b><span class="mut small">молочних днів</span></div>
+   <div class="stat"><b>${cnt('protein')}</b><span class="mut small">білкових днів</span></div>
+   <div class="stat"><b>${nextCheat?(nextCheat<=TODAY?'можна':esc(fmtShort(nextCheat))):'—'}</b><span class="mut small">${nextCheat?'наступний читміл':'читмілів ще не було'}</span></div></div></section>
+  <section><h2>По днях</h2><div class="scroll"><table class="hist"><thead><tr><th>День</th><th class="hm">Тип</th><th class="num">Їжа</th><th>Вода</th><th class="num">Вага</th><th class="num">Зауваж.</th></tr></thead><tbody>
+  ${keys.map(k=>{const d=S.days[k],w=dayWarn(k),mw=d.meals.reduce((a,m)=>a+mealWarn(m,d).length,0),ml=waterMl(d);
+    return `<tr class="click" data-a="goto" data-k="${k}"><td style="white-space:nowrap">${esc(fmtShort(k))}</td><td class="hm">${DAYT[d.type]||''}</td><td class="num">${w.main}/${pl.meals}${w.snacks?' +'+w.snacks:''}</td><td><div class="meter" title="${ml} мл"><i style="width:${Math.min(100,ml/wg.goal*100)}%"></i></div></td><td class="num">${d.weight?String(d.weight).replace('.',','):'—'}</td><td class="num" style="color:${w.out.length+mw?'var(--warn)':'var(--ok)'}">${w.out.length+mw||'✓'}</td></tr>`}).join('')||'<tr><td colspan="6" class="mut">Поки немає записів</td></tr>'}
+  </tbody></table></div><p class="small mut">Натисніть на день, щоб відкрити або доповнити його. «+1» біля їжі — перекуси.</p></section></main>`;
+  const s=document.getElementById('wsvg'),draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+    if(ws.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">Потрібно хоча б 2 записи ваги</text>`;return}
+    const L=40,R=W<520?16:50,T=16,B=28,v=ws.map(x=>x[1]),mn=Math.floor(Math.min(...v)-.5),mx=Math.ceil(Math.max(...v)+.5);
+    const t0=parseKey(ws[0][0]).getTime(),t1=parseKey(ws[ws.length-1][0]).getTime()||t0+1;
+    const X=k=>L+(parseKey(k).getTime()-t0)/Math.max(1,t1-t0)*(W-L-R),Y=y=>T+(mx-y)/(mx-mn)*(H-T-B);
+    const pts=ws.map(x=>X(x[0]).toFixed(1)+','+Y(x[1]).toFixed(1));
+    let g='';for(let y=mn;y<=mx;y+=Math.max(1,Math.round((mx-mn)/4)))g+=`<line x1="${L}" x2="${W-R}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(y)+4}" text-anchor="end">${y}</text>`;
+    const last=ws[ws.length-1];
+    s.innerHTML=g+`<path d="M${pts[0].split(',')[0]},${H-B} L${pts.join(' L')} L${pts[pts.length-1].split(',')[0]},${H-B}Z" fill="var(--acc)" opacity=".14"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>
+    ${ws.map(x=>`<circle cx="${X(x[0])}" cy="${Y(x[1])}" r="4" fill="var(--bg)" stroke="var(--acc)" stroke-width="2.5"/>`).join('')}
+    <text x="${L}" y="${H-8}">${esc(fmtShort(ws[0][0]))}</text><text x="${W-R}" y="${H-8}" text-anchor="end">${esc(fmtShort(last[0]))}</text>
+    <text x="${X(last[0])}" y="${Y(last[1])-10}" text-anchor="end" style="font-weight:900;fill:var(--ink)">${String(last[1]).replace('.',',')} кг</text>`};
+  new ResizeObserver(draw).observe(s);
+}
+const fmtShort=k=>parseKey(k).toLocaleDateString('uk-UA',{day:'numeric',month:'short'});
+
+function renderRules(q){q=(q||'').toLowerCase();
+  const rows=CAT.filter(c=>!q||c[0].toLowerCase().includes(q)||G[c[1]][0].toLowerCase().includes(q));
+  app.innerHTML=`<div class="band"><div class="wrap"><h1>Правила тарілки</h1><p style="margin:6px 0 0">${esc(plan().txt)}</p></div></div>
+  <main class="wrap rules"><section class="card">
+  <h3 style="margin-top:0">Щодня</h3><ul>
+   <li>Ранок: 1–2 склянки теплої води, через 10 хв ще одна, через 15 хв — кава або сніданок.</li>
+   <li>Вода — 30–40 мл на 1 кг ваги (не менше 2 л). Чай і чиста мінеральна рахуються, кава — ні.</li>
+   <li>Тарілка зі звичайних продуктів, що є вдома: 600–700 г. До неї можна фрукти 250 г або ягоди 300 г.</li>
+   <li>Сніданок: білки, жири та вуглеводи. Вуглевод — лише в 1 прийом їжі і лише 1 у тарілці.</li>
+   <li>Овочі — у кожному прийомі їжі. Жири — на 2-му прийомі.</li>
+   <li>Другий прийом — не пізніше 19:00. Пізно — лише білки й овочі (риба, м’ясо, яйця, овочі).</li>
+   <li>Солодкі напої та соки — це вуглеводи: 150 г у прийом їжі, тільки якщо в тарілці немає вуглеводу. Хочете пити — пийте воду.</li>
+   <li>Швидкі вуглеводи (все, де є цукор) — не більше 50–70 г.</li></ul>
+  <h3>Особливі дні</h3><ul>
+   <li><b>Білкові дні</b> — 3 дні поспіль, хоч щотижня: м’ясо, риба, яйця, творог, овочі; свинина до 100 г, ягоди до 100 г. Зганяють воду та набряки.</li>
+   <li><b>Вуглеводні дні</b> — не більше 4 на місяць: лише вуглеводи довгої дії 150–300 г (хліб, лаваш 50–100 г), овочі без обмежень, закрутка до 150 г, до 2 яєць, без цукру. Вуглеводи в обидва прийоми.</li>
+   <li><b>Молочні дні</b> — не більше 4 на місяць: рідкого 180–300 г, кисломолочний сир 180–300 г (+1 ложка сметани), овочі, фрукти/ягоди до 100 г. Ківі до 2 шт — у будь-який день.</li>
+   <li><b>Читміл</b> — раз на 2 тижні на активному схудненні; після нього 3 дні білки та овочі. Алкоголь і фастфуд — у читміл.</li>
+   <li><b>Вечеря, що зганяє воду</b> — 2 яйця та овочі (влітку можна ягоди 300 г), 2 рази на тиждень.</li></ul>
+  <h3>Коли вага стоїть або треба утримати</h3><ul>
+   <li>Набряки — від вуглеводів: на 2–3 дні прибираємо вуглеводи, фрукти, ягоди; лишаємо білок та овочі.</li>
+   <li>Вага стоїть місяць — тиждень-два їмо більші порції, потім повертаємось до звичайного харчування.</li>
+   <li>Утримання: 3 прийоми їжі, або порція +20% на 2 прийомах, або читміл 2 рази на тиждень з білковими днями після.</li>
+   <li>Перекус або 3-й прийом потрібен дуже активним, людям з вагою від 100 кг, чоловікам, вагітним і мамам, що годують.</li></ul></section>
+  <section><h2>Продукти і грамовка</h2><input id="rq" placeholder="Пошук: рис, риба, молочне…" value="${esc(q)}" style="width:100%;max-width:420px;margin-bottom:10px">
+  <div class="gjump">${Object.keys(G).filter(g=>rows.some(c=>c[1]===g)).map(g=>`<button data-a="gjump" data-g="${g}"><i class="dot" style="background:${G[g][1]}"></i>${G[g][0]}</button>`).join('')}</div>
+  <div class="gcards">${Object.keys(G).filter(g=>rows.some(c=>c[1]===g)).map(g=>`<div class="gcard" id="g-${g}" style="--gc:${G[g][1]}"><div class="ghead"><h3>${G[g][0]}</h3><span class="small">${rows.filter(c=>c[1]===g).length} прод.</span></div>${GN[g]?`<p class="gnote">${GN[g]}</p>`:''}
+   <ul class="glist">${rows.filter(c=>c[1]===g).map(c=>`<li><span>${esc(c[0])}</span><b>${range(c)}</b></li>`).join('')}</ul></div>`).join('')||'<p class="mut">Нічого не знайдено</p>'}</div><p class="small mut">${plan().extra?'Грамовку вже збільшено для чоловіків (+100 г).':'Чоловікам — до всієї грамовки +50–100 г.'}</p></section></main>`;
+  const rq=document.getElementById('rq');rq.oninput=()=>{const v=rq.value,p=rq.selectionStart;renderRules(v);const n=document.getElementById('rq');n.focus();n.setSelectionRange(p,p)};
+}
+
+function renderProfile(){const p=S.profile,wg=waterGoal();
+  const seg=(f,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-a="pset" data-f="${f}" data-v="${v}" aria-pressed="${p[f]===v}">${l}</button>`).join('')}</div>`;
+  app.innerHTML=`<div class="band"><div class="wrap"><h1>${p.name?esc(p.name):'Профіль'}</h1><p style="margin:6px 0 0">${esc(plan().txt)}</p></div></div>
+  <main class="wrap"><section><div class="form">
+   <label>Ім’я<input id="pname" value="${esc(p.name)}" placeholder="Як вас звати"></label>
+   <label>Вага, кг<input id="pweight" inputmode="decimal" value="${p.weight||''}"></label>
+   <div><b>Хто веде трекер</b><div class="seg" role="group" style="margin-top:6px">${WHO.map(([v,l])=>`<button data-a="who" data-v="${v}" aria-pressed="${whoOf(p)===v}">${l}</button>`).join('')}</div></div>
+   <div><b>Етап</b>${seg('phase',[['loss','Активне схуднення'],['keep','Утримання ваги']])}</div>
+   <label class="check" style="font-weight:600"><input type="checkbox" id="pact" ${p.active?'checked':''}><span>Дуже фізично активна людина (дозволено перекус)</span></label>
+   <div class="card"><b>Ваша норма води:</b> ${wg.lo}–${wg.hi} мл, ціль у трекері — ${wg.goal} мл.<br><span class="small mut">${esc(plan().txt)}</span>${p.status!=='none'&&p.sex==='f'?'<br><span class="small mut">Під час вагітності та годування узгоджуйте харчування з лікарем.</span>':''}</div>
+  </div></section>
+  <section><h2>Збереження даних</h2><p class="mut small" id="syncnote">${cloud?'Дані синхронізуються з вашим акаунтом Claude і доступні на всіх ваших пристроях.':'Дані зберігаються в цьому браузері на цьому пристрої. Інші люди бачать лише свої записи.'}</p>
+   <div class="row"><button class="btn" data-a="exp">Копіювати резервну копію</button><button class="btn" data-a="imp">Відновити з копії</button><button class="btn ghost" data-a="reset">${resetArm?'Точно видалити все?':'Видалити всі дані'}</button></div>
+   <textarea id="io" class="hide" placeholder="Вставте сюди скопійовану резервну копію і натисніть «Відновити» ще раз"></textarea><p id="iomsg" class="small mut"></p></section></main>`;
+  document.getElementById('pname').oninput=e=>{p.name=e.target.value;save()};
+  document.getElementById('pweight').onchange=e=>{const v=parseFloat(e.target.value.replace(',','.'));p.weight=v>0?v:null;save();render()};
+  document.getElementById('pact').onchange=e=>{p.active=e.target.checked;save();render()};
+}
+let resetArm=false,cloud=null;
+
+function render(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
+  if(tab==='today')renderToday();else if(tab==='history')renderHistory();else if(tab==='rules')renderRules();else renderProfile()}
+
+/* ---------- події ---------- */
+const findM=id=>day(cur).meals.find(m=>m.id===id);
+function showSugg(mid){const q=document.getElementById('q-'+mid).value.trim().toLowerCase(),box=document.getElementById('s-'+mid);
+  if(!q){box.classList.add('hide');return}
+  const r=CAT.filter(c=>c[0].toLowerCase().includes(q)).slice(0,8);
+  if(!r.length){box.classList.add('hide');return}
+  box.innerHTML=r.map(c=>`<button data-a="pick" data-m="${mid}" data-n="${esc(c[0])}"><i class="dot" style="background:${G[c[1]][1]}"></i>${esc(c[0])}<small>${c[3]?(c[2]?c[2]+'–':'до ')+(c[3]+plan().extra)+' г':''}</small></button>`).join('');
+  box.classList.remove('hide')}
+function pickerGroup(mid,g){const pn=document.getElementById('p-'+mid);
+  pn.innerHTML=`<div class="pgrps">${Object.keys(G).filter(k=>CAT.some(c=>c[1]===k)).map(k=>`<button data-a="pgrp" data-m="${mid}" data-g="${k}" aria-pressed="${k===g}" style="--gc:${G[k][1]}"><i class="dot" style="background:${G[k][1]}"></i>${G[k][0]}</button>`).join('')}</div>`+
+  (g?`<p class="gnote" style="margin:10px 0 6px">${GN[g]||''}</p><div class="pitems">${CAT.filter(c=>c[1]===g).map(c=>`<button data-a="pick" data-m="${mid}" data-n="${esc(c[0])}"><span>${esc(c[0])}</span><small>${range(c)}</small></button>`).join('')}</div>`:'<p class="small mut" style="margin:8px 0 0">Оберіть групу, щоб побачити продукти</p>');
+  if(g)pn.querySelector('.pitems').scrollIntoView({block:'nearest'})}
+function addItem(mid){const qi=document.getElementById('q-'+mid),gi=document.getElementById('g-'+mid),n=qi.value.trim();if(!n){qi.focus();return}
+  const c=CAT.find(x=>x[0].toLowerCase()===n.toLowerCase());let g=parseInt(gi.value,10);
+  if(!(g>0))g=c?(c[3]?Math.round(((c[2]||c[3]*.6)+c[3])/2/10)*10:150):150;
+  const grp=c?c[1]:document.getElementById('grp-'+mid).value;
+  const it=c?{n:c[0],g,grp,c:c[4],min:c[2],max:c[3]}:{n,g,grp,c:['CS','S','N','M','X'].includes(grp)?1:grp==='CF'?2:grp==='CK'?3:0,min:0,max:0};
+  findM(mid).items.push(it);openAdd=mid;save();render();const q=document.getElementById('q-'+mid);if(q)q.focus()}
+
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=day(cur);
+  if(a==='prev'){cur=addDays(cur,-1);render()}
+  else if(a==='next'){if(cur<TODAY){cur=addDays(cur,1);render()}}
+  else if(a==='dtype'){d.type=b.dataset.v;save();render()}
+  else if(a==='water'){const k=document.getElementById('drink').value;d.water.push({t:cur===TODAY?nowHM():'12:00',ml:+b.dataset.v,k});save();render();if(k==='Кава')toast('Кава записана, але в норму води не рахується')}
+  else if(a==='wdel'){snap();d.water.splice(+b.dataset.i,1);commit('Запис води прибрано')}
+  else if(a==='madd'){const kind=b.dataset.v;d.meals.push({id:uid(),kind,time:cur===TODAY?nowHM():(kind==='meal'?'13:00':'15:00'),items:[]});d.meals.sort((x,y)=>x.time.localeCompare(y.time));save();render();const last=document.querySelectorAll('.meal');const m=d.meals.find(m=>!m.items.length&&m.kind===kind);if(m){const q=document.getElementById('q-'+m.id);q&&q.focus()}}
+  else if(a==='mdel'){snap();d.meals=d.meals.filter(m=>m.id!==b.dataset.m);commit('Прийом їжі видалено')}
+  else if(a==='idel'){snap();findM(b.dataset.m).items.splice(+b.dataset.i,1);commit('Продукт прибрано')}
+  else if(a==='iadd')addItem(b.dataset.m);
+  else if(a==='gjump'){const el=document.getElementById('g-'+b.dataset.g);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+  else if(a==='popen'){const pn=document.getElementById('p-'+b.dataset.m);if(!pn.classList.contains('hide')){pn.classList.add('hide');return}pn.classList.remove('hide');pickerGroup(b.dataset.m,null)}
+  else if(a==='pgrp')pickerGroup(b.dataset.m,b.dataset.g);
+  else if(a==='pick'){const mid=b.dataset.m,c=CAT.find(x=>x[0]===b.dataset.n);document.getElementById('q-'+mid).value=c[0];document.getElementById('grp-'+mid).value=c[1];
+    const gi=document.getElementById('g-'+mid);if(!gi.value&&c[3])gi.value=Math.round(((c[2]||c[3]*.6)+c[3])/2/10)*10;document.getElementById('s-'+mid).classList.add('hide');const pn=document.getElementById('p-'+mid);if(pn)pn.classList.add('hide');gi.focus();gi.select()}
+  else if(a==='cleardemo'){S={profile:S.profile,days:{},updated:0};S.profile.weight=null;cur=TODAY;save();tab='profile';render()}
+  else if(a==='goto'){cur=b.dataset.k;tab='today';render();scrollTo(0,0)}
+  else if(a==='who'){setWho(S.profile,b.dataset.v);save();render()}
+  else if(a==='pset'){S.profile[b.dataset.f]=b.dataset.v;if(b.dataset.f==='sex'&&b.dataset.v==='m')S.profile.status='none';save();render()}
+  else if(a==='exp'){const t=document.getElementById('io');t.classList.remove('hide');t.value=JSON.stringify(S);t.select();
+    (navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>document.getElementById('iomsg').textContent='Скопійовано. Збережіть цей текст у нотатках.',()=>document.getElementById('iomsg').textContent='Виділіть текст у полі та скопіюйте його вручну.')}
+  else if(a==='imp'){const t=document.getElementById('io');if(t.classList.contains('hide')||!t.value.trim()){t.classList.remove('hide');t.value='';t.focus();return}
+    try{const n=JSON.parse(t.value);if(!n.days||!n.profile)throw 0;snap();S=n;commit('Дані відновлено')}catch(x){document.getElementById('iomsg').textContent='Не вдалося прочитати копію — перевірте, що вставлено весь текст.'}}
+  else if(a==='reset'){if(!resetArm){resetArm=true;render();setTimeout(()=>{resetArm=false;if(tab==='profile')render()},4000);return}
+    snap();resetArm=false;S={profile:{name:'',sex:'f',weight:null,status:'none',phase:'loss',active:false},days:{},updated:0};commit('Усі дані видалено')}
+});
+app.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='q')showSugg(t.dataset.m)});
+app.addEventListener('change',e=>{const t=e.target,d=day(cur);
+  if(t.dataset.a==='mtime'){findM(t.dataset.m).time=t.value||'12:00';d.meals.sort((x,y)=>x.time.localeCompare(y.time));save();render()}
+  else if(t.dataset.a==='ig'){const v=parseInt(t.value,10);if(v>0){findM(t.dataset.m).items[+t.dataset.i].g=v;save()}render()}
+  else if(t.dataset.a==='rit'){const i=+t.dataset.i;d.ritual[i]=t.checked;
+    if(i<2){const tag='ritual'+i;if(t.checked)d.water.push({t:cur===TODAY?nowHM():'07:30',ml:250,k:'Тепла вода',r:tag});else{const j=d.water.findIndex(x=>x.r===tag);if(j>-1)d.water.splice(j,1)}}
+    save();render()}
+  else if(t.id==='whosel'){setWho(S.profile,t.value);save();render()}
+  else if(t.id==='wt'){const v=parseFloat(t.value.replace(',','.'));d.weight=v>0?v:null;if(v>0&&cur===TODAY)S.profile.weight=v;save();render()}
+});
+app.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&(t.dataset.a==='q'||t.id?.startsWith('g-'))){e.preventDefault();const mid=t.dataset.m||t.id.slice(2);
+  const box=document.getElementById('s-'+mid);if(t.dataset.a==='q'&&!box.classList.contains('hide')&&box.firstElementChild&&!CAT.some(c=>c[0].toLowerCase()===t.value.trim().toLowerCase())){box.firstElementChild.click();return}addItem(mid)}
+  if(e.key==='Escape'&&t.dataset.a==='q')document.getElementById('s-'+t.dataset.m).classList.add('hide')});
+document.addEventListener('click',e=>{if(!e.target.closest('.add'))document.querySelectorAll('.sugg').forEach(s=>s.classList.add('hide'))});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(tab==='today')cur=cur||TODAY;render();scrollTo(0,0)});
+
+/* ---------- синхронізація з акаунтом (якщо доступна) ---------- */
+let ref=null,busy=false,pending=false;
+function cloudSave(){if(!ref)return;clearTimeout(saveT);saveT=setTimeout(async()=>{if(busy){pending=true;return}busy=true;
+  try{await ref.set({json:JSON.stringify(S),updated:S.updated})}catch(e){}busy=false;if(pending){pending=false;cloudSave()}},1200)}
+(async()=>{try{const c=window.claude;if(!c||!c.use)return;const [db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!u)return;
+  const id=await u.id();if(!id)return;const r=db.doc('data/users/'+id+'/tracker');
+  const tm=new Promise(res=>setTimeout(()=>res(null),10000));const sn=await Promise.race([r.get(),tm]);if(!sn)return;
+  if(sn.exists){const v=sn.data();if(v&&v.updated>(S.updated||0)){try{S=JSON.parse(v.json);try{localStorage.setItem(LS,v.json)}catch(e){}render()}catch(e){}}}
+  ref=r;cloud=true;if(!sn.exists||(sn.data()?.updated||0)<(S.updated||0))cloudSave();
+  const n=document.getElementById('syncnote');if(n)n.textContent='Дані синхронізуються з вашим акаунтом Claude і доступні на всіх ваших пристроях.';
+}catch(e){}})();
+
+/* ---------- Telegram Mini App: тема, кнопки і хмара Telegram для кожного користувача ---------- */
+let TG=null,tgT=null;const tgDirty=new Set(['profile']);
+function tgSave(){if(!TG||!TG.CloudStorage)return;tgDirty.add('profile');tgDirty.add('d_'+cur);clearTimeout(tgT);tgT=setTimeout(()=>{
+  for(const k of tgDirty){let v;if(k==='profile')v=JSON.stringify({profile:S.profile,updated:S.updated,demo:!!S.demo});else{const d=S.days[k.slice(2)];if(!d)continue;v=JSON.stringify(d)}
+    if(v.length<4000)try{TG.CloudStorage.setItem(k,v,()=>{})}catch(e){}}
+  tgDirty.clear()},800)}
+function tgLoad(){const cs=TG.CloudStorage;if(!cs||!TG.isVersionAtLeast||!TG.isVersionAtLeast('6.9'))return;
+  cs.getKeys((err,keys)=>{if(err||!keys||!keys.length){if(!S.demo){Object.keys(S.days).forEach(k=>tgDirty.add('d_'+k));tgSave()}return}
+    cs.getItems(keys,(e2,vals)=>{if(e2||!vals)return;try{const pr=vals.profile?JSON.parse(vals.profile):null;
+      if(pr&&(pr.updated||0)>(S.updated||0)){const n={profile:pr.profile,days:{},updated:pr.updated};if(pr.demo)n.demo=true;
+        for(const k of keys)if(k.startsWith('d_'))n.days[k.slice(2)]=JSON.parse(vals[k]);S=n;try{localStorage.setItem(LS,JSON.stringify(S))}catch(x){}render()}
+      else if((pr?.updated||0)<(S.updated||0)){Object.keys(S.days).forEach(k=>tgDirty.add('d_'+k));tgSave()}}catch(x){}})})}
+function tgInit(){TG=window.Telegram&&window.Telegram.WebApp;if(!TG||!TG.initData)return void(TG=null);
+  try{TG.ready();TG.expand();const dark=TG.colorScheme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';
+    TG.setHeaderColor&&TG.setHeaderColor(dark?'#2a2243':'#e7ddf8');TG.setBackgroundColor&&TG.setBackgroundColor(dark?'#15121c':'#fdfbff');
+    TG.onEvent&&TG.onEvent('themeChanged',()=>{document.documentElement.dataset.theme=TG.colorScheme==='dark'?'dark':'light'});
+    const u=TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u&&!S.profile.name&&u.first_name){S.profile.name=u.first_name}
+    tgLoad()}catch(e){}}
+if(/tgWebApp/.test(location.hash+location.search)||window.TelegramWebviewProxy||window.external&&'notify' in window.external){
+  const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.onload=tgInit;document.head.appendChild(sc)}
+
+render();
+}
+</script>
+</body>
+</html>
