@@ -40,4 +40,5 @@
 ## Розміщення
 - Репозиторій: https://github.com/kovalchukdaryna/moya-tarilka (гілка main)
 - Сайт (GitHub Pages): https://kovalchukdaryna.github.io/moya-tarilka/ — це посилання для @BotFather.
+- Telegram-бот: @moya_tarilka_bot (https://t.me/moya_tarilka_bot), кнопка меню «Моя тарілка» веде на сайт (налаштовано 2026-12-03).
 - Оновлення: змінити `index.html`, закомітити й запушити — сайт оновиться за 1–2 хвилини.
