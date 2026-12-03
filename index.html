@@ -231,7 +231,7 @@ function plan(){const p=S.profile,w=+p.weight||0;
   if(p.status==='preg'||p.status==='nurse')return{meals:3,snack:'білковий 100–150 г',carbMeals:2,carbPlate:1,plate:[600,700],extra:0,txt:(p.status==='preg'?'Вагітність':'Годування')+': 3 прийоми їжі, вуглеводи двічі на день (один — довгої дії), білковий перекус 100–150 г.'};
   if(p.sex==='m')return{meals:3,snack:'м’ясний 250 г',carbMeals:2,carbPlate:2,plate:[650,800],extra:100,txt:'Чоловік: 3 прийоми їжі + м’ясний перекус 250 г, вуглеводи двічі на день (до 2 у тарілці), грамовка +50–100 г. Схуд на 10 кг — перекус прибираємо.'};
   const big=w>=100||p.active;
-  return{meals:2,snack:big?'білковий':false,carbMeals:1,carbPlate:1,plate:[600,700],extra:0,txt:'Активне схуднення: 2 прийоми їжі'+(big?' + перекус (вага від 100 кг або висока активність)':', без перекусів')+'. Вуглевод — лише в 1 прийом і лише 1 у тарілці.'};
+  return{meals:2,snack:big?'білковий':false,carbMeals:1,carbPlate:1,plate:[600,700],extra:0,txt:'Активне схуднення: 2 прийоми їжі'+(p.active?' + бажано білковий перекус (ви тренуєтесь)':big?' + перекус (вага від 100 кг)':', без перекусів')+'. Вуглевод — лише в 1 прийом і лише 1 у тарілці.'};
 }
 function waterGoal(){const w=+S.profile.weight||0;if(!w)return{goal:2000,lo:2000,hi:2000};return{goal:Math.max(2000,Math.round(w*35/50)*50),lo:Math.round(w*30/50)*50,hi:Math.round(w*40/50)*50}}
 const waterMl=d=>d.water.filter(x=>(DRINK.find(r=>r[0]===x.k)||[0,1])[1]).reduce((a,x)=>a+x.ml,0);
@@ -370,7 +370,14 @@ function renderRules(q){q=(q||'').toLowerCase();
   const rows=CAT.filter(c=>!q||c[0].toLowerCase().includes(q)||G[c[1]][0].toLowerCase().includes(q));
   app.innerHTML=`<div class="band"><div class="wrap"><h1>Правила тарілки</h1><p style="margin:6px 0 0">${esc(plan().txt)}</p></div></div>
   <main class="wrap rules"><section class="card">
-  <h3 style="margin-top:0">Щодня</h3><ul>
+  <h3 style="margin-top:0">Скільки разів їсти</h3><ul>
+   <li><b>Жінка (активне схуднення)</b> — 2 прийоми їжі, без перекусів. Тарілка 600–700 г.</li>
+   <li><b>Чоловік</b> — 3 прийоми їжі + м’ясний перекус 250 г. До всієї грамовки +50–100 г (у трекері +100 г). Схуд на 10 кг — перекус прибираємо.</li>
+   <li><b>Вагітна</b> — 3 прийоми їжі + білковий перекус 100–150 г. Вуглеводи 2 рази на день, один — обов’язково довгої дії.</li>
+   <li><b>Годуюча мама</b> — їсть як вагітна: 3 прийоми + білковий перекус. Почався прикорм — 2 прийоми з 1 вуглеводом, перекус залишаємо. Дитина їсть усе — лише 2 прийоми.</li>
+   <li><b>Хто тренується</b> — бажано білковий перекус (м’ясо, риба, яйця, творог).</li>
+   <li><b>Вага від 100 кг</b> — можна перекус або 3-й прийом.</li></ul>
+  <h3>Щодня</h3><ul>
    <li>Ранок: 1–2 склянки теплої води, через 10 хв ще одна, через 15 хв — кава або сніданок.</li>
    <li>Вода — 30–40 мл на 1 кг ваги (не менше 2 л). Чай і чиста мінеральна рахуються, кава — ні.</li>
    <li>Тарілка зі звичайних продуктів, що є вдома: 600–700 г. До неї можна фрукти 250 г або ягоди 300 г.</li>
@@ -389,7 +396,7 @@ function renderRules(q){q=(q||'').toLowerCase();
    <li>Набряки — від вуглеводів: на 2–3 дні прибираємо вуглеводи, фрукти, ягоди; лишаємо білок та овочі.</li>
    <li>Вага стоїть місяць — тиждень-два їмо більші порції, потім повертаємось до звичайного харчування.</li>
    <li>Утримання: 3 прийоми їжі, або порція +20% на 2 прийомах, або читміл 2 рази на тиждень з білковими днями після.</li>
-   <li>Перекус або 3-й прийом потрібен дуже активним, людям з вагою від 100 кг, чоловікам, вагітним і мамам, що годують.</li></ul></section>
+   <li>Перекус або 3-й прийом потрібен тим, хто тренується (бажано білковий), людям з вагою від 100 кг, чоловікам, вагітним і мамам, що годують.</li></ul></section>
   <section><h2>Продукти і грамовка</h2><input id="rq" placeholder="Пошук: рис, риба, молочне…" value="${esc(q)}" style="width:100%;max-width:420px;margin-bottom:10px">
   <div class="gjump">${Object.keys(G).filter(g=>rows.some(c=>c[1]===g)).map(g=>`<button data-a="gjump" data-g="${g}"><i class="dot" style="background:${G[g][1]}"></i>${G[g][0]}</button>`).join('')}</div>
   <div class="gcards">${Object.keys(G).filter(g=>rows.some(c=>c[1]===g)).map(g=>`<div class="gcard" id="g-${g}" style="--gc:${G[g][1]}"><div class="ghead"><h3>${G[g][0]}</h3><span class="small">${rows.filter(c=>c[1]===g).length} прод.</span></div>${GN[g]?`<p class="gnote">${GN[g]}</p>`:''}
@@ -405,7 +412,7 @@ function renderProfile(){const p=S.profile,wg=waterGoal();
    <label>Вага, кг<input id="pweight" inputmode="decimal" value="${p.weight||''}"></label>
    <div><b>Хто веде трекер</b><div class="seg" role="group" style="margin-top:6px">${WHO.map(([v,l])=>`<button data-a="who" data-v="${v}" aria-pressed="${whoOf(p)===v}">${l}</button>`).join('')}</div></div>
    <div><b>Етап</b>${seg('phase',[['loss','Активне схуднення'],['keep','Утримання ваги']])}</div>
-   <label class="check" style="font-weight:600"><input type="checkbox" id="pact" ${p.active?'checked':''}><span>Дуже фізично активна людина (дозволено перекус)</span></label>
+   <label class="check" style="font-weight:600"><input type="checkbox" id="pact" ${p.active?'checked':''}><span>Тренуюсь / дуже фізично активна (бажано білковий перекус)</span></label>
    <div class="card"><b>Ваша норма води:</b> ${wg.lo}–${wg.hi} мл, ціль у трекері — ${wg.goal} мл.<br><span class="small mut">${esc(plan().txt)}</span>${p.status!=='none'&&p.sex==='f'?'<br><span class="small mut">Під час вагітності та годування узгоджуйте харчування з лікарем.</span>':''}</div>
   </div></section>
   <section><h2>Збереження даних</h2><p class="mut small" id="syncnote">${cloud?'Дані синхронізуються з вашим акаунтом Claude і доступні на всіх ваших пристроях.':'Дані зберігаються в цьому браузері на цьому пристрої. Інші люди бачать лише свої записи.'}</p>
