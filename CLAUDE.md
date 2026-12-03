@@ -41,4 +41,5 @@
 - Репозиторій: https://github.com/kovalchukdaryna/moya-tarilka (гілка main)
 - Сайт (GitHub Pages): https://kovalchukdaryna.github.io/moya-tarilka/ — це посилання для @BotFather.
 - Telegram-бот: @moya_tarilka_bot (https://t.me/moya_tarilka_bot), кнопка меню «Моя тарілка» веде на сайт (налаштовано 2026-12-03).
+- Аватарка, опис (≤512 символів) і картинка опису 640×360 бота — у папці `telegram/`. Змінюються через @BotFather: /setuserpic, /setdescription, Edit Bot → Edit Description Picture.
 - Оновлення: змінити `index.html`, закомітити й запушити — сайт оновиться за 1–2 хвилини.
