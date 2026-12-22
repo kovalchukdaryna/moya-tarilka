@@ -424,7 +424,21 @@ function renderProfile(){const p=S.profile,wg=waterGoal();
 }
 let resetArm=false,cloud=null;
 
-function render(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
+/* ---------- Доступ: на сайті (github.io) трекер відкривається лише власниці ---------- */
+const GATE=/github\.io$/.test(location.hostname);
+const ALLOW_TG=[]; // Telegram ID, яким дозволено відкривати трекер
+const KEY_H='d720a4fdffe7793cd8d8a0cf7b46a17af2bcedfdca6e4b7f93483ac16b04add9'; // хеш особистого ключа для браузера
+let LOCK=GATE?'wait':null,LOCKID=null;
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function keyCheck(){let ok=false;try{const q=new URLSearchParams(location.search).get('key');const k=q||localStorage.getItem('mt_key');
+  if(k&&await sha(k)===KEY_H){ok=true;try{localStorage.setItem('mt_key',k)}catch(e){}if(q)history.replaceState(null,'',location.pathname)}}catch(e){}
+  LOCK=ok?null:'no';render()}
+function showLock(){const nav=document.querySelector('.tabs');if(nav)nav.style.display='none';
+  app.innerHTML=LOCK==='wait'?'<main class="wrap"><p class="mut" style="text-align:center;margin-top:30vh">Перевіряємо доступ…</p></main>'
+  :`<main class="wrap" style="text-align:center;padding-top:18vh"><div style="font-size:48px">🔒</div><h1>Доступ закрито</h1><p class="mut">Це особистий трекер.</p>${LOCKID?`<p class="small mut" style="margin-top:40px">Ваш Telegram ID: ${LOCKID}</p>`:''}</main>`}
+
+function render(){if(LOCK)return showLock();const nav=document.querySelector('.tabs');if(nav)nav.style.display='';
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
   if(tab==='today')renderToday();else if(tab==='history')renderHistory();else if(tab==='rules')renderRules();else renderProfile()}
 
 /* ---------- події ---------- */
@@ -512,14 +526,17 @@ function tgLoad(){const cs=TG.CloudStorage;if(!cs||!TG.isVersionAtLeast||!TG.isV
       if(pr&&(pr.updated||0)>(S.updated||0)){const n={profile:pr.profile,days:{},updated:pr.updated};if(pr.demo)n.demo=true;
         for(const k of keys)if(k.startsWith('d_'))n.days[k.slice(2)]=JSON.parse(vals[k]);S=n;try{localStorage.setItem(LS,JSON.stringify(S))}catch(x){}render()}
       else if((pr?.updated||0)<(S.updated||0)){Object.keys(S.days).forEach(k=>tgDirty.add('d_'+k));tgSave()}}catch(x){}})})}
-function tgInit(){TG=window.Telegram&&window.Telegram.WebApp;if(!TG||!TG.initData)return void(TG=null);
+function tgInit(){TG=window.Telegram&&window.Telegram.WebApp;if(!TG||!TG.initData){TG=null;if(GATE)keyCheck();return}
+  if(GATE){const gu=TG.initDataUnsafe&&TG.initDataUnsafe.user;try{TG.ready();TG.expand()}catch(e){}
+    if(!gu||!ALLOW_TG.includes(gu.id)){LOCKID=gu?gu.id:null;LOCK='no';TG=null;render();return}LOCK=null}
   try{TG.ready();TG.expand();const dark=TG.colorScheme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';
     TG.setHeaderColor&&TG.setHeaderColor(dark?'#2a2243':'#e7ddf8');TG.setBackgroundColor&&TG.setBackgroundColor(dark?'#15121c':'#fdfbff');
     TG.onEvent&&TG.onEvent('themeChanged',()=>{document.documentElement.dataset.theme=TG.colorScheme==='dark'?'dark':'light'});
     const u=TG.initDataUnsafe&&TG.initDataUnsafe.user;if(u&&!S.profile.name&&u.first_name){S.profile.name=u.first_name}
-    tgLoad()}catch(e){}}
+    render();tgLoad()}catch(e){render()}}
 if(/tgWebApp/.test(location.hash+location.search)||window.TelegramWebviewProxy||window.external&&'notify' in window.external){
-  const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.onload=tgInit;document.head.appendChild(sc)}
+  const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.onload=tgInit;sc.onerror=()=>{if(GATE)keyCheck()};document.head.appendChild(sc)}
+else if(GATE)keyCheck();
 
 render();
 }
