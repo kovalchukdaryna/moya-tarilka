@@ -164,7 +164,7 @@ textarea{padding:10px;width:100%;min-height:120px;font-size:14px}
 .whod{border-bottom:1px solid var(--line)}.whod summary{display:flex;align-items:center;gap:10px;min-height:52px;cursor:pointer;list-style:none;font-size:17px}.whod summary::-webkit-details-marker{display:none}.whod summary::after{content:'+';margin-left:auto;font-size:24px;font-weight:700;color:var(--accInk)}.whod[open] summary::after{content:'−'}.whod summary span{background:var(--acc);color:#fff;font-size:13px;font-weight:800;border-radius:12px;padding:2px 10px}.whod p{margin:0 0 14px}
 @media(max-width:640px){.rp{grid-template-columns:minmax(0,1fr);gap:16px}.rp svg{max-width:280px}.bigs{grid-template-columns:repeat(2,minmax(0,1fr))}.tl li{grid-template-columns:minmax(0,1fr);gap:0}}
 .ghead{cursor:pointer;list-style:none;min-height:54px;align-items:center!important}.ghead::-webkit-details-marker{display:none}.gcard:not([open]) .ghead{border-bottom:0}.ghead::after{content:'+';font-size:24px;font-weight:700;line-height:1}.gcard[open] .ghead::after{content:'−'}.ghead h3{margin:0 auto 0 0!important}
-</style>
+.lv{padding-top:10vh;max-width:520px}.lv .btn{width:100%;margin-top:12px;min-height:52px}.lv li{margin:6px 0}.btn.bad{background:#b3364f;border-color:#b3364f;color:#fff}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -611,7 +611,7 @@ function save(){S.updated=Date.now();try{localStorage.setItem(LS,JSON.stringify(
 function commit(msg){undoSnap=undoSnap||null;save();render();if(msg)toast(msg)}
 function snap(){undoSnap=JSON.stringify(S)}
 function toast(msg){const t=document.getElementById('toast');document.getElementById('tmsg').textContent=msg;t.classList.remove('hide');clearTimeout(t._h);t._h=setTimeout(()=>{t.classList.add('hide');undoSnap=null},5000)}
-document.getElementById('tundo').onclick=()=>{if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;save();render()}document.getElementById('toast').classList.add('hide')};
+document.getElementById('tundo').onclick=()=>{if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;Object.keys(S.days).forEach(dirtyDay);save();render()}document.getElementById('toast').classList.add('hide')};
 
 /* ---------- план за профілем ---------- */
 function plan(){const p=S.profile,w=+p.weight||0;
@@ -809,7 +809,7 @@ function renderRules(q){q=(q||'').toLowerCase();
 /* ---------- анкета: відкривається сама, поки немає зросту, ваги й віку ---------- */
 let ob=null,obLater=false,calm=0;
 const obNeed=()=>{const p=S.profile;return S.demo||!(+p.weight&&+p.height&&+p.age)};
-function maybeOb(){if(!LOCK&&!ob&&!obLater&&obNeed())openOb()}
+function maybeOb(){if(!LV&&!LOCK&&!ob&&!obLater&&obNeed())openOb()}
 function openOb(step){const p=S.demo?{}:S.profile;ob={step:step||1,first:!step,name:p.name||S.profile.name||'',who:whoOf(p),h:p.height||'',w:p.weight||'',a:p.age||'',phase:p.phase||'loss',active:!!p.active,kcal:p.kcal||'',err:''};render();scrollTo(0,0)}
 function obRead(){for(const[i,f]of[['obn','name'],['obh','h'],['obw','w'],['oba','a'],['obk','kcal']]){const e=document.getElementById(i);if(e)ob[f]=e.value.trim()}}
 const nf=v=>parseFloat(String(v).replace(',','.'));
@@ -841,7 +841,7 @@ function renderProfile(){const p=S.demo?{name:S.profile.name}:S.profile,wg=water
   ${TG&&TG.addToHomeScreen&&TG.isVersionAtLeast('8.0')?'<section><button class="btn pri" data-a="home" style="width:100%">Додати іконку на екран телефона</button></section>':''}
   <section><details class="card" data-r="data" ${ropen.has('data')?'open':''}><summary><b>Збереження даних</b></summary><p class="mut small" id="syncnote">${cloud?'Дані синхронізуються з вашим акаунтом Claude і доступні на всіх ваших пристроях.':TG?'Дані зберігаються у вашому Telegram і доступні на всіх ваших пристроях.':'Дані зберігаються в цьому браузері на цьому пристрої. Інші люди бачать лише свої записи.'}</p>
    <div class="row"><button class="btn" data-a="exp">Копіювати резервну копію</button><button class="btn" data-a="imp">Відновити з копії</button><button class="btn ghost" data-a="reset">${resetArm?'Точно видалити все?':'Видалити всі дані'}</button></div>
-   <textarea id="io" class="hide" placeholder="Вставте сюди скопійовану резервну копію і натисніть «Відновити» ще раз"></textarea><p id="iomsg" class="small mut"></p></details></section></main>`}
+   <textarea id="io" class="hide" placeholder="Вставте сюди скопійовану резервну копію і натисніть «Відновити» ще раз"></textarea><p id="iomsg" class="small mut"></p></details></section>${leaveBtn()}</main>`}
 
 /* ---------- сервер бота: доступ і нагадування (server/worker.js). Поки API порожній, працює список ALLOW_TG ---------- */
 const API='https://moya-tarilka.kovalchukdarya99.workers.dev';
@@ -865,9 +865,24 @@ async function keyCheck(){let ok=false;try{const q=new URLSearchParams(location.
   LOCK=ok?null:'no';render();if(ok)maybeOb()}
 function showLock(){navShow(false);
   app.innerHTML=LOCK==='wait'?'<main class="wrap"><p class="mut" style="text-align:center;margin-top:30vh">Перевіряємо доступ…</p></main>'
-  :`<main class="wrap" style="text-align:center;padding-top:18vh"><div style="font-size:48px">🔒</div><h1>Доступ закрито</h1><p class="mut">Це особистий трекер.</p>${LOCK==='net'?'<p>Не вдалося перевірити доступ. Перевірте інтернет і відкрийте ще раз.</p>':''}${LOCKID&&API&&LOCK==='no'?'<button class="btn pri" data-a="ask">Попросити доступ</button>':''}${LOCKID?`<p class="small mut" style="margin-top:40px">Ваш Telegram ID: ${LOCKID}</p>`:''}</main>`}
+  :`<main class="wrap" style="text-align:center;padding-top:18vh"><div style="font-size:48px">🔒</div><h1>Доступ закрито</h1><p class="mut">Це особистий трекер.</p>${LOCK==='net'?'<p>Не вдалося перевірити доступ. Перевірте інтернет і відкрийте ще раз.</p>':''}${LOCKID&&API&&LOCK==='no'?'<button class="btn pri" data-a="ask">Попросити доступ</button>':''}${LOCKID?`<p class="small mut" style="margin-top:40px">Ваш Telegram ID: ${LOCKID}</p>`:''}${LOCK==='no'?leaveBtn():''}</main>`}
 
-function render(){if(LOCK)return showLock();if(ob)return renderOb();navShow(true);
+/* ---------- вихід: людина стирає свої записи і забирає собі доступ ---------- */
+let LV=null,lvErr='';
+const cs=(m,...a)=>new Promise((ok,no)=>TG0().CloudStorage[m](...a,(e,v)=>e?no(e):ok(v)));
+async function cloudWipe(){clearTimeout(tgT);tgDirty.clear();tgF.length=0;const c=TG0().CloudStorage;if(!c||!TG0().isVersionAtLeast('6.9'))return;const k=await cs('getKeys');if(k&&k.length)await cs('removeItems',k)}
+function showLeave(){navShow(false);
+  app.innerHTML=LV==='done'?`<main class="wrap lv"><h1>Записи видалено</h1><p>Доступ закрито, нагадування більше не приходитимуть.</p><p>Щоб прибрати й сам чат: відкрийте список чатів у Telegram, утримуйте палець на «Моя тарілка» і виберіть «Видалити».</p><button class="btn pri" data-a="lvclose">Закрити трекер</button></main>`
+  :`<main class="wrap lv"><h1>Вийти з трекера?</h1><p>Буде видалено назавжди:</p><ul><li>профіль, записи їжі, води й ваги</li><li>заміри, тренування та свої продукти</li><li>нагадування і доступ до трекера</li></ul><p class="mut">Скасувати це не можна. Щоб повернутися, треба буде знову попросити доступ.</p>${lvErr?`<p class="oberr" role="alert">${lvErr}</p>`:''}<button class="btn bad" data-a="lvyes" ${LV==='busy'?'disabled':''}>${LV==='busy'?'Видаляємо…':'Видалити все й вийти'}</button><button class="btn" data-a="lvno" ${LV==='busy'?'disabled':''}>Залишитися</button></main>`}
+async function leave(){LV='busy';lvErr='';render();
+  try{await cloudWipe()}catch(e){LV='ask';lvErr='Telegram не видалив записи. Перевірте інтернет і спробуйте ще раз.';render();return}
+  try{localStorage.removeItem(LS)}catch(e){}S=demo();undoSnap=null;ob=null;
+  try{await api('/leave',{})}catch(e){LV='ask';lvErr='Записи вже видалено, але доступ і нагадування ще ні. Перевірте інтернет і натисніть ще раз.';render();return}
+  TG=null;REM=null;LOCK='no';LV='done';render()}
+const canLeave=()=>{const w=window.Telegram&&window.Telegram.WebApp,u=w&&w.initData&&w.initDataUnsafe&&w.initDataUnsafe.user;return!!(API&&u&&!ALLOW_TG.includes(u.id))};
+const leaveBtn=()=>canLeave()?'<section><button class="btn ghost" data-a="lvask" style="width:100%">Вийти й видалити мої дані</button></section>':'';
+
+function render(){if(LV)return showLeave();if(LOCK)return showLock();if(ob)return renderOb();navShow(true);
   drawMenu();
   if(tab==='today')renderToday();else if(tab==='history')renderHistory();else if(tab==='rules')renderRules();else if(tab==='move')renderMove();else renderProfile()}
 
@@ -915,6 +930,10 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
   else if(a==='obnext'){obRead();ob.err=obCheck();if(ob.err)render();else if(ob.step<4){ob.step++;render();scrollTo(0,0)}else obDone()}
   else if(a==='obskip'){ob=null;obLater=true;render()}
   else if(a==='remsave')remSave(b);
+  else if(a==='lvask'){LV='ask';lvErr='';render();scrollTo(0,0)}
+  else if(a==='lvno'){LV=null;render();if(!LOCK)maybeOb()}
+  else if(a==='lvyes')leave();
+  else if(a==='lvclose'){try{TG0().close()}catch(x){}}
   else if(a==='ask'){b.disabled=true;api('/ask',{}).then(()=>{b.textContent='Запит надіслано'},()=>{b.disabled=false;b.textContent='Не вдалося, спробуйте ще раз'})}
   else if(a==='sug'){sug++;render()}
   else if(a==='preadd'){snap();const p=PRE[+b.dataset.i];d.meals.push({id:uid(),kind:'meal',time:cur===TODAY?nowHM():(/другий/.test(p[1])||p[0]==='eve'?'18:00':'12:00'),items:p[2].map(([n,g])=>{const c=NUT.get(n.toLowerCase());return{n:c[0],g,grp:c[1],c:c[4],min:c[2],max:c[3]}})});d.meals.sort((x,y)=>x.time.localeCompare(y.time));commit('Додано: '+p[1])}
@@ -933,7 +952,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
   else if(a==='imp'){const t=document.getElementById('io');if(t.classList.contains('hide')||!t.value.trim()){t.classList.remove('hide');t.value='';t.focus();return}
     try{const n=JSON.parse(t.value);if(!n.days||!n.profile)throw 0;snap();S=n;commit('Дані відновлено')}catch(x){document.getElementById('iomsg').textContent='Не вдалося прочитати копію — перевірте, що вставлено весь текст.'}}
   else if(a==='reset'){if(!resetArm){resetArm=true;render();setTimeout(()=>{resetArm=false;if(tab==='profile')render()},4000);return}
-    snap();resetArm=false;S={profile:{name:'',sex:'f',weight:null,status:'none',phase:'loss',active:false},days:{},updated:0};obLater=true;commit('Усі дані видалено')}
+    snap();resetArm=false;if(TG)cloudWipe().then(tgSave,()=>toast('Telegram не видалив старі записи. Перевірте інтернет'));S={profile:{name:'',sex:'f',weight:null,status:'none',phase:'loss',active:false},days:{},updated:0};obLater=true;commit('Усі дані видалено')}
 });
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='q')showSugg(t.dataset.m)});
 app.addEventListener('change',e=>{const t=e.target,d=day(cur);
@@ -985,7 +1004,7 @@ function tgLoad(){const cs=TG.CloudStorage;if(!cs||!TG.isVersionAtLeast||!TG.isV
       if(pr&&(pr.updated||0)>(S.updated||0)){const n={profile:pr.profile,days:{},updated:pr.updated};if(pr.demo)n.demo=true;
         for(const k of keys)if(k.startsWith('d_'))n.days[k.slice(2)]=JSON.parse(vals[k]);n.foods=[];for(let i=0;i<20;i++)if(vals['foods'+i]){tgF[i]=vals['foods'+i];n.foods.push(...JSON.parse(tgF[i]))}S=n;try{localStorage.setItem(LS,JSON.stringify(S))}catch(x){}render()}
       else if((pr?.updated||0)<(S.updated||0)){Object.keys(S.days).forEach(k=>tgDirty.add('d_'+k));tgSave()}}catch(x){}maybeOb()})})}
-async function tgInit(){TG=window.Telegram&&window.Telegram.WebApp;if(!TG||!TG.initData){TG=null;if(GATE)keyCheck();return}
+async function tgInit(){TG=window.Telegram&&window.Telegram.WebApp;if(canLeave()&&new URLSearchParams(location.search).get('leave')){LV='ask';render()}if(!TG||!TG.initData){TG=null;if(GATE)keyCheck();return}
   if(GATE){const gu=TG.initDataUnsafe&&TG.initDataUnsafe.user;try{TG.ready();TG.expand()}catch(e){}
     const mine=gu&&ALLOW_TG.includes(gu.id);
     if(API){try{const a=await api('/check',{});if(!a.ok){LOCKID=gu?gu.id:null;LOCK='no';TG=null;render();return}REM=a.rem||{}}catch(e){if(!mine){LOCKID=gu?gu.id:null;LOCK=e===401||e===403?'no':'net';TG=null;render();return}}}
