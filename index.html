@@ -13,7 +13,7 @@
    COLOUR milky white ground, lavender field, deep lavender accent, periwinkle water
    TYPE Nunito 900 for titles and figures, Nunito for text
    LAYOUT plate + glass band on top, meals below; bottom tab bar on phone */
-:root{color-scheme:light dark;--bg:light-dark(#fdfbff,#15121c);--ink:light-dark(#2b2340,#efeaf8);--mut:light-dark(#6f6585,#b0a6c6);--line:light-dark(#ece5f6,#2e2840);--card:light-dark(#f7f2fd,#1e1929);--field:light-dark(#e7ddf8,#2a2243);--fieldInk:light-dark(#2b2340,#f3eefc);--acc:light-dark(#8467cf,#a58cec);--accInk:light-dark(#6a4fb8,#cbb9ff);--water:#7b9cf0;--ok:light-dark(#4b8a68,#7fcfa2);--warn:light-dark(#b0573a,#f0a487)}
+:root{color-scheme:light dark;--bg:light-dark(#fdfbff,#15121c);--ink:light-dark(#2b2340,#efeaf8);--mut:light-dark(#6f6585,#b0a6c6);--line:light-dark(#ece5f6,#2e2840);--card:light-dark(#f7f2fd,#1e1929);--field:light-dark(#e7ddf8,#2a2243);--fieldInk:light-dark(#2b2340,#f3eefc);--acc:light-dark(#8467cf,#a58cec);--accInk:light-dark(#6a4fb8,#cbb9ff);--water:#7b9cf0;--cut:light-dark(#a68fdc,#8f7cc4);--ok:light-dark(#4b8a68,#7fcfa2);--warn:light-dark(#b0573a,#f0a487)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -146,6 +146,11 @@ textarea{padding:10px;width:100%;min-height:120px;font-size:14px}
 .nut{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px 28px;align-items:center}.nut .full{grid-column:1/-1;margin:0}.kc{font-weight:900;font-size:44px;line-height:1.05;margin-right:8px;font-variant-numeric:tabular-nums}.nb{margin:6px 0}.nb>div:first-child{display:flex;justify-content:space-between;font-size:15px}
 .idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}.idea span{display:block}.idea summary,details.card>summary{cursor:pointer;color:var(--accInk);font-weight:800;padding:8px 0;min-height:40px}.idea ol{margin:0;padding-left:22px}.idea li{margin:4px 0}
 .mform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mform label{font-size:14px;font-weight:700}.mform input,.mform select{width:100%;display:block}
+.ob{max-width:520px;padding-top:26px;min-height:92vh}.steps{display:flex;gap:6px;margin-bottom:26px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--acc)}.ob p{margin:0}.oberr{color:var(--warn);font-weight:700;min-height:26px;margin:14px 0!important}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.opts button{min-height:64px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--card);text-align:left}.opts button span{display:block;font-size:14px;color:var(--mut);line-height:1.3}.opts button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--bg))}
+.res{background:var(--field);color:var(--fieldInk);border-radius:20px;padding:24px;text-align:center}.res b{display:block;font-size:56px;font-weight:900;line-height:1.05}
+.who{display:flex;gap:14px;align-items:center}.who p{margin:4px 0 0}.ava{width:60px;height:60px;border-radius:50%;background:var(--acc);color:#fff;font-weight:900;font-size:28px;display:grid;place-items:center;flex:none}.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}.trio div{background:var(--bg);color:var(--ink);border-radius:14px;padding:12px 8px;text-align:center}.trio b{display:block;font-weight:900;font-size:24px;line-height:1.1}.trio span{font-size:13px;color:var(--mut)}
+.card.list{padding:0 16px}.prow{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}.prow:last-child{border:0}.prow b{margin-left:auto;text-align:right}.prow i{color:var(--mut);font-style:normal;font-size:22px}.remr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:4px 0}.remr .check{align-items:center}
 </style>
 </head>
 <body>
@@ -644,19 +649,17 @@ function dayWarn(k){const d=day(k),pl=plan(),out=[];
 }
 
 /* ---------- картинка: тарілка і склянка ---------- */
-function plateSvg(d,pl){const tot={};let sum=0;
-  for(const m of d.meals)for(const i of m.items){tot[i.grp]=(tot[i.grp]||0)+i.g;sum+=i.g}
-  const R=78,C=2*Math.PI*R;let off=0,segs='';
-  for(const g of Object.keys(G))if(tot[g]){const len=tot[g]/sum*C;segs+=`<circle cx="100" cy="100" r="${R}" fill="none" stroke="${G[g][1]}" stroke-width="30" stroke-dasharray="${len.toFixed(1)} ${(C-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 100 100)"/>`;off+=len}
-  const main=d.meals.filter(m=>isMain(m)&&m.items.length).length;
-  return `<svg viewBox="0 0 200 200" role="img" aria-label="Тарілка дня: ${main} з ${pl.meals} прийомів, ${sum} г">
-  <ellipse cx="104" cy="108" rx="96" ry="94" fill="rgba(90,60,150,.14)"/>
-  <circle cx="100" cy="100" r="97" fill="#fffdff"/><circle cx="100" cy="100" r="97" fill="none" stroke="#e4daf3" stroke-width="2"/>
-  <circle cx="100" cy="100" r="${R}" fill="none" stroke="#f3eefa" stroke-width="30"/>${segs}
-  <circle cx="100" cy="100" r="62" fill="#ffffff"/><circle cx="100" cy="100" r="62" fill="none" stroke="#ece5f6" stroke-width="1.5"/>
-  <text x="100" y="98" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="38" fill="#2b2340">${main}/${pl.meals}</text>
-  <text x="100" y="120" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="13" fill="#6f6585">прийоми їжі</text>
-  <text x="100" y="137" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="12" fill="#6f6585">${sum} г за день</text></svg>`;
+function plateSvg(d,pl,N,kp){const tot={};let sum=0;
+  for(const m of d.meals)for(const i of m.items){const v=nuOf(i);if(v){const k=v[0]*i.g/100;tot[i.grp]=(tot[i.grp]||0)+k;sum+=k}}
+  const R=98,C=2*Math.PI*R,part=kp.goal?Math.min(1,sum/kp.goal):sum?1:0;let off=0,segs='';
+  for(const g of Object.keys(G))if(tot[g]){const len=tot[g]/sum*part*C;segs+=`<circle cx="150" cy="140" r="${R}" fill="none" stroke="${G[g][1]}" stroke-width="20" stroke-dasharray="${len.toFixed(1)} ${(C-len).toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 150 140)"/>`;off+=len}
+  return `<svg viewBox="0 0 300 284" role="img" aria-label="${Math.round(sum)}${kp.goal?' із '+kp.goal:''} ккал за день">
+  <ellipse cx="156" cy="152" rx="116" ry="114" fill="rgba(70,40,130,.18)"/>
+  <g fill="none" stroke="var(--cut)" stroke-width="5" stroke-linecap="round"><path d="M8 56v34q0 12 9 12t9-12V56M17 56v170"/><path d="M286 226V56q-15 21-13 75h13"/></g>
+  <circle cx="150" cy="140" r="112" fill="#fff"/><circle cx="150" cy="140" r="${R}" fill="none" stroke="#ece4f8" stroke-width="20"/>${segs}
+  <circle cx="150" cy="140" r="81" fill="#fdfbff"/>
+  <text x="150" y="146" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="900" font-size="44" fill="#2b2340">${Math.round(sum)}</text>
+  <text x="150" y="172" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="700" font-size="16" fill="#6f6585">${kp.goal?'із '+kp.goal+' ккал':'ккал за день'}</text></svg>`;
 }
 function glassSvg(ml,goal){const r=Math.min(1,ml/goal),top=14,bot=140,h=(bot-top)*r,y=bot-h;
   return `<svg viewBox="0 0 100 150" role="img" aria-label="Вода ${ml} з ${goal} мл"><defs><clipPath id="gl"><path d="M14 12 L86 12 L78 142 Q77 146 72 146 L28 146 Q23 146 22 142 Z"/></clipPath>
@@ -678,7 +681,7 @@ function renderToday(){const d=day(cur),pl=plan(),wg=waterGoal(),ml=waterMl(d),d
     <div class="datenav"><button data-a="prev" aria-label="Попередній день">‹</button><span class="dlabel">${esc(fmtDate(cur))}</span><button data-a="next" aria-label="Наступний день" ${cur>=TODAY?'disabled style="opacity:.35"':''}>›</button></div></div>
    <div class="row" style="margin-top:10px"><label for="whosel" style="font-weight:700">Хто:</label><select id="whosel" class="whosel" data-a="whosel">${WHO.map(([v,l])=>`<option value="${v}" ${whoOf(S.profile)===v?'selected':''}>${l}</option>`).join('')}</select><span class="small" style="opacity:.9">${esc(plan().txt.split(':')[0])}: ${plan().meals} прийоми${plan().snack?' + перекус':''}</span></div>
    <div class="daytypes" role="group" aria-label="Тип дня">${Object.entries(DAYT).map(([k,v])=>`<button class="chip" data-a="dtype" data-v="${k}" aria-pressed="${d.type===k}">${v}</button>`).join('')}</div>
-   <div class="hero"><div class="plate">${plateSvg(d,pl)}</div>
+   <div class="hero"><div class="plate">${plateSvg(d,pl,N,kp)}</div>
     <div class="glass">${glassSvg(ml,wg.goal)}<div class="wnum">${(ml/1000).toFixed(2).replace('.',',')} л</div><div class="wsub">з ${(wg.goal/1000).toFixed(1).replace('.',',')} л${ml>=wg.goal?' — норма!':''}</div></div></div>
    ${groups.length?`<div class="legend">${groups.map(g=>`<span><i class="dot" style="background:${G[g][1]}"></i>${G[g][0]}</span>`).join('')}</div>`:''}
    <div class="wbtns"><button data-a="water" data-v="250">+ склянка 250</button><button data-a="water" data-v="500">+ 500 мл</button><button data-a="water" data-v="100">+ 100</button>
@@ -807,30 +810,47 @@ function renderRules(q){q=(q||'').toLowerCase();
   const rq=document.getElementById('rq');rq.oninput=()=>{const v=rq.value,p=rq.selectionStart;renderRules(v);const n=document.getElementById('rq');n.focus();n.setSelectionRange(p,p)};
 }
 
-/* оновлює підсумки без перемальовування форми, щоб поле введення не втрачало фокус */
-function soft(){const k=kcalPlan(),w=waterGoal(),c=document.getElementById('wcard');document.getElementById('kctxt').textContent=k.txt;document.getElementById('kcl').classList.toggle('hide',!k.goal);if(k.low)document.getElementById('klow').textContent=k.low;c.innerHTML=`<b>Ваша норма води:</b> ${w.lo}–${w.hi} мл, ціль у трекері — ${w.goal} мл.`}
+/* ---------- анкета: відкривається сама, поки немає зросту, ваги й віку ---------- */
+let ob=null,obLater=false;
+const obNeed=()=>{const p=S.profile;return S.demo||!(+p.weight&&+p.height&&+p.age)};
+function maybeOb(){if(!LOCK&&!ob&&!obLater&&obNeed())openOb()}
+function openOb(step){const p=S.demo?{}:S.profile;ob={step:step||1,first:!step,name:p.name||S.profile.name||'',who:whoOf(p),h:p.height||'',w:p.weight||'',a:p.age||'',phase:p.phase||'loss',active:!!p.active,kcal:p.kcal||'',err:''};render();scrollTo(0,0)}
+function obRead(){for(const[i,f]of[['obn','name'],['obh','h'],['obw','w'],['oba','a'],['obk','kcal']]){const e=document.getElementById(i);if(e)ob[f]=e.value.trim()}}
+const nf=v=>parseFloat(String(v).replace(',','.'));
+function obCheck(){if(ob.step!==2)return'';if(!(nf(ob.h)>=120&&nf(ob.h)<=220))return'Зріст: від 120 до 220 см';if(!(nf(ob.w)>=30&&nf(ob.w)<=300))return'Вага: від 30 до 300 кг';if(!(nf(ob.a)>=10&&nf(ob.a)<=100))return'Вік: від 10 до 100 років';return''}
+function obProfile(){const p={...(S.demo?{}:S.profile),name:ob.name,height:Math.round(nf(ob.h)),weight:nf(ob.w),age:Math.round(nf(ob.a)),phase:ob.phase,active:ob.active,kcal:null};setWho(p,ob.who);return p}
+function obPlan(own){const keep=S.profile;S.profile=obProfile();if(own)S.profile.kcal=nf(ob.kcal)||null;const k=kcalPlan();S.profile=keep;return k}
+function renderOb(){const nav=document.querySelector('.tabs');if(nav)nav.style.display='none';const pick=(f,o)=>`<div class="opts" role="group">${o.map(([v,l,t])=>`<button data-a="obset" data-f="${f}" data-v="${v}" aria-pressed="${String(ob[f])===String(v)}"><b>${l}</b>${t?`<span>${t}</span>`:''}</button>`).join('')}</div>`;
+  const k=ob.step===4?obPlan(true):null,base=ob.step===4?obPlan(false):null;
+  const B={1:`<h1>Давайте знайомитись</h1><p class="mut">Кілька запитань, і трекер порахує вашу норму.</p><label>Як вас звати<input id="obn" value="${esc(ob.name)}" maxlength="40" autocomplete="off"></label><b>Хто веде трекер</b>${pick('who',WHO)}`,
+  2:`<h1>Ваші дані</h1><p class="mut">Від них залежать калорії, білок і вода.</p><label>Зріст, см<input id="obh" inputmode="numeric" value="${esc(ob.h)}" placeholder="170"></label><label>Вага, кг<input id="obw" inputmode="decimal" value="${esc(ob.w)}" placeholder="75"></label><label>Вік, років<input id="oba" inputmode="numeric" value="${esc(ob.a)}" placeholder="30"></label>`,
+  3:`<h1>Ваша мета</h1><b>Етап</b>${pick('phase',[['loss','Схуднення','помірний дефіцит калорій'],['keep','Підтримка','тримаю вагу']])}<b>Активність</b>${pick('active',[['false','Мало руху','сидяча робота, прогулянки'],['true','Тренуюсь','3 і більше разів на тиждень']])}`};
+  if(k)B[4]=`<h1>${ob.name?esc(ob.name)+', г':'Г'}отово!</h1><div class="res"><b>${k.goal?k.goal:'Без цілі'}</b><span>${k.goal?'ккал на день':''}</span></div><p>${esc(k.txt)}</p>${k.goal?`<p class="mut">Білки ${Math.round(k.p)} г, жири ${Math.round(k.f)} г, вуглеводи ${Math.round(k.c)} г</p>`:''}${base.goal&&ob.phase==='loss'?`<label>Хочу свою ціль, ккал (від ${base.low})<input id="obk" inputmode="numeric" value="${esc(ob.kcal)}" placeholder="${base.goal}"></label>`:''}`;
+  app.innerHTML=`<main class="wrap ob"><div class="steps" aria-label="Крок ${ob.step} з 4">${[1,2,3,4].map(i=>`<i class="${i<=ob.step?'on':''}"></i>`).join('')}</div><div class="form">${B[ob.step]}</div><p class="oberr" role="alert">${esc(ob.err)}</p><div class="row">${ob.step>1?'<button class="btn" data-a="obback">Назад</button>':''}<span class="sp"></span><button class="btn pri" data-a="obnext">${ob.step===4?'Зберегти':'Далі'}</button></div><button class="btn ghost" data-a="obskip" style="width:100%;margin-top:14px">${ob.first?'Заповню пізніше':'Закрити без змін'}</button></main>`}
+function obDone(){const p=obProfile(),low=obPlan(false).low;const v=nf(ob.kcal);if(ob.phase==='loss'&&low&&ob.kcal){if(!(v>=low&&v<=4500)){ob.err='Ціль: від '+low+' до 4500 ккал';render();return}p.kcal=Math.round(v)}
+  if(S.demo)S={profile:p,days:{},updated:0};else S.profile=p;cur=TODAY;const d=day(TODAY);if(!d.weight)d.weight=p.weight;ob=null;tab='today';dirtyDay(TODAY);save();render();scrollTo(0,0);toast('Норму пораховано')}
 
-function renderProfile(){const p=S.profile,wg=waterGoal();
-  const seg=(f,opts)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button data-a="pset" data-f="${f}" data-v="${v}" aria-pressed="${p[f]===v}">${l}</button>`).join('')}</div>`;
-  app.innerHTML=`<div class="band"><div class="wrap"><h1>${p.name?esc(p.name):'Профіль'}</h1><p style="margin:6px 0 0">${esc(plan().txt)}</p></div></div>
-  <main class="wrap"><section><div class="form">
-   <label>Ім’я<input id="pname" value="${esc(p.name)}" placeholder="Як вас звати"></label>
-   <label>Вага, кг<input id="pweight" inputmode="decimal" value="${p.weight||''}"></label>
-   <div class="mform"><label>Зріст, см<input id="pheight" inputmode="numeric" value="${p.height||''}"></label><label>Вік, років<input id="page" inputmode="numeric" value="${p.age||''}"></label><label id="kcl" class="${kcalPlan().goal?'':'hide'}" style="grid-column:1/-1">Своя ціль на схудненні, ккал (порожньо — рахує трекер, мінімум <span id="klow" style="display:inline">${kcalPlan().low||1400}</span>)<input id="pkcal" inputmode="numeric" value="${p.kcal||''}"></label></div>
-   <div><b>Хто веде трекер</b><div class="seg" role="group" style="margin-top:6px">${WHO.map(([v,l])=>`<button data-a="who" data-v="${v}" aria-pressed="${whoOf(p)===v}">${l}</button>`).join('')}</div></div>
-   <div><b>Етап</b>${seg('phase',[['loss','Активне схуднення'],['keep','Утримання ваги']])}</div>
-   <label class="check" style="font-weight:600"><input type="checkbox" id="pact" ${p.active?'checked':''}><span>Тренуюсь / дуже фізично активна (бажано білковий перекус)</span></label>
-   <div class="card"><b>Калорії.</b> <span id="kctxt">${esc(kcalPlan().txt)}</span></div><div class="card" id="wcard"><b>Ваша норма води:</b> ${wg.lo}–${wg.hi} мл, ціль у трекері — ${wg.goal} мл.<br><span class="small mut">${esc(plan().txt)}</span>${p.status!=='none'&&p.sex==='f'?'<br><span class="small mut">Під час вагітності та годування узгоджуйте харчування з лікарем.</span>':''}</div>
-  </div></section>
-  ${TG&&TG.addToHomeScreen&&TG.isVersionAtLeast('8.0')?'<section><button class="btn pri" data-a="home">Додати іконку на екран телефона</button></section>':''}<section><h2>Збереження даних</h2><p class="mut small" id="syncnote">${cloud?'Дані синхронізуються з вашим акаунтом Claude і доступні на всіх ваших пристроях.':TG?'Дані зберігаються у вашому Telegram і доступні на всіх ваших пристроях.':'Дані зберігаються в цьому браузері на цьому пристрої. Інші люди бачать лише свої записи.'}</p>
+function renderProfile(){const p=S.demo?{name:S.profile.name}:S.profile,wg=waterGoal(),k=S.demo?{txt:''}:kcalPlan(),miss=obNeed(),row=(l,v,s)=>`<button class="prow" data-a="obopen" data-s="${s}"><span>${l}</span><b>${esc(v)}</b><i aria-hidden="true">›</i></button>`;
+  app.innerHTML=`<div class="band"><div class="wrap"><div class="who"><span class="ava">${esc((p.name||'М').trim().charAt(0).toUpperCase())}</span><div><h1>${p.name?esc(p.name):'Профіль'}</h1><p>${WHO.find(w=>w[0]===whoOf(p))[1]}, ${p.phase==='keep'?'підтримка ваги':'схуднення'}</p></div></div>
+   <div class="trio"><div><b>${p.weight?String(p.weight).replace('.',','):'—'}</b><span>кг</span></div><div><b>${k.goal||'—'}</b><span>ккал на день</span></div><div><b>${S.demo?'—':(wg.goal/1000).toFixed(1).replace('.',',')}</b><span>л води</span></div></div></div></div>
+  <main class="wrap">${miss?'<div class="banner"><span class="sp">Заповніть дані про себе, і трекер порахує вашу норму.</span><button class="btn pri" data-a="obopen" data-s="0">Заповнити</button></div>':''}
+  <section><h2>Мої дані</h2><div class="card list">${row('Ім’я',p.name||'не вказано',1)}${row('Хто веде трекер',WHO.find(w=>w[0]===whoOf(p))[1],1)}${row('Зріст',p.height?p.height+' см':'не вказано',2)}${row('Вага',p.weight?String(p.weight).replace('.',',')+' кг':'не вказано',2)}${row('Вік',p.age?String(p.age):'не вказано',2)}${row('Етап',p.phase==='keep'?'Підтримка':'Схуднення',3)}${row('Активність',p.active?'Тренуюсь':'Мало руху',3)}</div>
+  <p class="small mut">${S.demo?'':esc(k.txt)+` Вода: ${wg.lo}–${wg.hi} мл на день.`}</p></section>
+  ${remHtml()}
+  ${TG&&TG.addToHomeScreen&&TG.isVersionAtLeast('8.0')?'<section><button class="btn pri" data-a="home" style="width:100%">Додати іконку на екран телефона</button></section>':''}
+  <section><details class="card" data-r="data" ${ropen.has('data')?'open':''}><summary><b>Збереження даних</b></summary><p class="mut small" id="syncnote">${cloud?'Дані синхронізуються з вашим акаунтом Claude і доступні на всіх ваших пристроях.':TG?'Дані зберігаються у вашому Telegram і доступні на всіх ваших пристроях.':'Дані зберігаються в цьому браузері на цьому пристрої. Інші люди бачать лише свої записи.'}</p>
    <div class="row"><button class="btn" data-a="exp">Копіювати резервну копію</button><button class="btn" data-a="imp">Відновити з копії</button><button class="btn ghost" data-a="reset">${resetArm?'Точно видалити все?':'Видалити всі дані'}</button></div>
-   <textarea id="io" class="hide" placeholder="Вставте сюди скопійовану резервну копію і натисніть «Відновити» ще раз"></textarea><p id="iomsg" class="small mut"></p></section></main>`;
-  document.getElementById('pname').oninput=e=>{p.name=e.target.value;save()};
-  document.getElementById('pweight').onchange=e=>{const v=parseFloat(e.target.value.replace(',','.'));p.weight=v>0?v:null;save();soft()};
-  for(const[i,f,a,b]of[['pheight','height',120,220],['page','age',10,100]])document.getElementById(i).onchange=e=>{const v=parseInt(e.target.value,10);if(v>=a&&v<=b)p[f]=v;else{p[f]=null;if(e.target.value)toast('Перевірте число: від '+a+' до '+b)}save();soft()};
-  const pk=document.getElementById('pkcal');if(pk)pk.onchange=e=>{const v=parseInt(e.target.value,10),l=kcalPlan().low;p.kcal=v>=l&&v<=4500?v:null;if(e.target.value&&!p.kcal)e.target.value='',toast('Ціль має бути від '+l+' до 4500 ккал');save();soft()};
-  document.getElementById('pact').onchange=e=>{p.active=e.target.checked;save();render()};
-}
+   <textarea id="io" class="hide" placeholder="Вставте сюди скопійовану резервну копію і натисніть «Відновити» ще раз"></textarea><p id="iomsg" class="small mut"></p></details></section></main>`}
+
+/* ---------- сервер бота: доступ і нагадування (server/worker.js). Поки API порожній, працює список ALLOW_TG ---------- */
+const API='';
+let REM=null;
+const api=(path,body)=>fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:TG0().initData,...body})}).then(x=>{if(!x.ok)throw x.status;return x.json()});
+const TG0=()=>window.Telegram.WebApp;
+const RT=[['water','Вода','10:00, 12:30, 15:00, 17:00, 19:30'],['meal','Прийоми їжі','12:00, 18:00'],['train','Тренування, Пн–Сб','16:30'],['weigh','Зважування','09:00']];
+function remHtml(){if(!API||!TG||!REM)return'';return`<section><h2>Нагадування</h2><div class="card">${RT.map(([k,n,def])=>{const x=REM[k]||{on:false,t:def};return`<div class="remr"><label class="check"><input type="checkbox" id="ron-${k}" ${x.on?'checked':''}><span><b>${n}</b></span></label><input id="rt-${k}" aria-label="${n}: години" value="${esc(x.t||def)}"></div>`}).join('')}<button class="btn pri" data-a="remsave" style="width:100%;margin-top:10px">Зберегти нагадування</button><p class="small mut" style="margin:10px 0 0">Бот напише вам у чат. Кілька годин пишіть через кому.</p></div></section>`}
+async function remSave(b){const o={};for(const[k,n]of RT){const t=document.getElementById('rt-'+k).value.split(/[,;\s]+/).filter(Boolean),on=document.getElementById('ron-'+k).checked;if(t.length>12||t.some(x=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(x))||on&&!t.length){toast(n+': пишіть години так: 09:00, 12:30');return}o[k]={on,t:t.join(', ')}}
+  b.disabled=true;try{await api('/rem',{rem:o,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});REM=o;toast('Нагадування збережено')}catch(e){toast('Не вдалося зберегти. Перевірте інтернет')}b.disabled=false}
 let resetArm=false,cloud=null;
 
 /* ---------- Доступ: на сайті (github.io) трекер відкривається лише власниці ---------- */
@@ -841,12 +861,12 @@ let LOCK=GATE?'wait':null,LOCKID=null;
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function keyCheck(){let ok=false;try{const q=new URLSearchParams(location.search).get('key');const k=q||localStorage.getItem('mt_key');
   if(k&&await sha(k)===KEY_H){ok=true;try{localStorage.setItem('mt_key',k)}catch(e){}if(q)history.replaceState(null,'',location.pathname)}}catch(e){}
-  LOCK=ok?null:'no';render()}
+  LOCK=ok?null:'no';render();if(ok)maybeOb()}
 function showLock(){const nav=document.querySelector('.tabs');if(nav)nav.style.display='none';
   app.innerHTML=LOCK==='wait'?'<main class="wrap"><p class="mut" style="text-align:center;margin-top:30vh">Перевіряємо доступ…</p></main>'
-  :`<main class="wrap" style="text-align:center;padding-top:18vh"><div style="font-size:48px">🔒</div><h1>Доступ закрито</h1><p class="mut">Це особистий трекер.</p>${LOCKID?`<p class="small mut" style="margin-top:40px">Ваш Telegram ID: ${LOCKID}</p>`:''}</main>`}
+  :`<main class="wrap" style="text-align:center;padding-top:18vh"><div style="font-size:48px">🔒</div><h1>Доступ закрито</h1><p class="mut">Це особистий трекер.</p>${LOCK==='net'?'<p>Не вдалося перевірити доступ. Перевірте інтернет і відкрийте ще раз.</p>':''}${LOCKID&&API&&LOCK==='no'?'<button class="btn pri" data-a="ask">Попросити доступ</button>':''}${LOCKID?`<p class="small mut" style="margin-top:40px">Ваш Telegram ID: ${LOCKID}</p>`:''}</main>`}
 
-function render(){if(LOCK)return showLock();const nav=document.querySelector('.tabs');if(nav)nav.style.display='';
+function render(){if(LOCK)return showLock();if(ob)return renderOb();const nav=document.querySelector('.tabs');if(nav)nav.style.display='';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
   if(tab==='today')renderToday();else if(tab==='history')renderHistory();else if(tab==='rules')renderRules();else if(tab==='move')renderMove();else renderProfile()}
 
@@ -884,9 +904,16 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
   else if(a==='pgrp')pickerGroup(b.dataset.m,b.dataset.g);
   else if(a==='pick'){const mid=b.dataset.m,c=ALL().find(x=>x[0]===b.dataset.n);document.getElementById('q-'+mid).value=c[0];document.getElementById('grp-'+mid).value=c[1];
     const gi=document.getElementById('g-'+mid);if(!gi.value&&c[3])gi.value=Math.round(((c[2]||c[3]*.6)+c[3])/2/10)*10;document.getElementById('s-'+mid).classList.add('hide');const pn=document.getElementById('p-'+mid);if(pn)pn.classList.add('hide');gi.focus();gi.select()}
-  else if(a==='cleardemo'){S={profile:S.profile,days:{},updated:0};S.profile.weight=null;cur=TODAY;save();tab='profile';render()}
+  else if(a==='cleardemo'){openOb()}
   else if(a==='home'){try{TG.addToHomeScreen()}catch(x){toast('Ваш Telegram цього не підтримує')}}
-  else if(a==='toprofile'){tab='profile';render();scrollTo(0,0)}
+  else if(a==='toprofile')openOb();
+  else if(a==='obopen')openOb(+b.dataset.s);
+  else if(a==='obset'){obRead();ob[b.dataset.f]=b.dataset.f==='active'?b.dataset.v==='true':b.dataset.v;render()}
+  else if(a==='obback'){obRead();ob.err='';ob.step--;render()}
+  else if(a==='obnext'){obRead();ob.err=obCheck();if(ob.err)render();else if(ob.step<4){ob.step++;render();scrollTo(0,0)}else obDone()}
+  else if(a==='obskip'){ob=null;obLater=true;render()}
+  else if(a==='remsave')remSave(b);
+  else if(a==='ask'){b.disabled=true;api('/ask',{}).then(()=>{b.textContent='Запит надіслано'},()=>{b.disabled=false;b.textContent='Не вдалося, спробуйте ще раз'})}
   else if(a==='sug'){sug++;render()}
   else if(a==='preadd'){snap();const p=PRE[+b.dataset.i];d.meals.push({id:uid(),kind:'meal',time:cur===TODAY?nowHM():(/другий/.test(p[1])||p[0]==='eve'?'18:00':'12:00'),items:p[2].map(([n,g])=>{const c=NUT.get(n.toLowerCase());return{n:c[0],g,grp:c[1],c:c[4],min:c[2],max:c[3]}})});d.meals.sort((x,y)=>x.time.localeCompare(y.time));commit('Додано: '+p[1])}
   else if(a==='trp'){d.tr={p:b.dataset.v,d:[]};save();render()}
@@ -904,7 +931,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)retu
   else if(a==='imp'){const t=document.getElementById('io');if(t.classList.contains('hide')||!t.value.trim()){t.classList.remove('hide');t.value='';t.focus();return}
     try{const n=JSON.parse(t.value);if(!n.days||!n.profile)throw 0;snap();S=n;commit('Дані відновлено')}catch(x){document.getElementById('iomsg').textContent='Не вдалося прочитати копію — перевірте, що вставлено весь текст.'}}
   else if(a==='reset'){if(!resetArm){resetArm=true;render();setTimeout(()=>{resetArm=false;if(tab==='profile')render()},4000);return}
-    snap();resetArm=false;S={profile:{name:'',sex:'f',weight:null,status:'none',phase:'loss',active:false},days:{},updated:0};commit('Усі дані видалено')}
+    snap();resetArm=false;S={profile:{name:'',sex:'f',weight:null,status:'none',phase:'loss',active:false},days:{},updated:0};obLater=true;commit('Усі дані видалено')}
 });
 app.addEventListener('input',e=>{const t=e.target;if(t.dataset.a==='q')showSugg(t.dataset.m)});
 app.addEventListener('change',e=>{const t=e.target,d=day(cur);
@@ -917,7 +944,7 @@ app.addEventListener('change',e=>{const t=e.target,d=day(cur);
   else if(t.id==='whosel'){setWho(S.profile,t.value);save();render()}
   else if(t.id==='wt'){const v=parseFloat(t.value.replace(',','.'));d.weight=v>0?v:null;if(v>0&&cur===TODAY)S.profile.weight=v;save();render()}
 });
-app.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&(t.dataset.a==='q'||t.id?.startsWith('g-'))){e.preventDefault();const mid=t.dataset.m||t.id.slice(2);
+app.addEventListener('keydown',e=>{const t=e.target;if(ob&&e.key==='Enter'&&t.tagName==='INPUT'){e.preventDefault();app.querySelector('[data-a=obnext]').click();return}if(e.key==='Enter'&&(t.dataset.a==='q'||t.id?.startsWith('g-'))){e.preventDefault();const mid=t.dataset.m||t.id.slice(2);
   const box=document.getElementById('s-'+mid);if(t.dataset.a==='q'&&!box.classList.contains('hide')&&box.firstElementChild&&!ALL().some(c=>c[0].toLowerCase()===t.value.trim().toLowerCase())){box.firstElementChild.click();return}addItem(mid)}
   if(e.key==='Escape'&&t.dataset.a==='q')document.getElementById('s-'+t.dataset.m).classList.add('hide')});
 app.addEventListener('click',e=>{const l=e.target.closest('a[href^=http]');if(l&&TG&&TG.openLink){e.preventDefault();TG.openLink(l.href)}});
@@ -929,11 +956,11 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.datase
 let ref=null,busy=false,pending=false;
 function cloudSave(){if(!ref)return;clearTimeout(saveT);saveT=setTimeout(async()=>{if(busy){pending=true;return}busy=true;
   try{await ref.set({json:JSON.stringify(S),updated:S.updated})}catch(e){}busy=false;if(pending){pending=false;cloudSave()}},1200)}
-(async()=>{try{const c=window.claude;if(!c||!c.use)return;const [db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!u)return;
-  const id=await u.id();if(!id)return;const r=db.doc('data/users/'+id+'/tracker');
+(async()=>{try{const c=window.claude;if(!c||!c.use)return;const [db,u]=await Promise.all([c.use('db'),c.use('user')]);if(!db||!u)return maybeOb();
+  const id=await u.id();if(!id)return maybeOb();const r=db.doc('data/users/'+id+'/tracker');
   const tm=new Promise(res=>setTimeout(()=>res(null),10000));const sn=await Promise.race([r.get(),tm]);if(!sn)return;
   if(sn.exists){const v=sn.data();if(v&&v.updated>(S.updated||0)){try{S=JSON.parse(v.json);try{localStorage.setItem(LS,v.json)}catch(e){}render()}catch(e){}}}
-  ref=r;cloud=true;if(!sn.exists||(sn.data()?.updated||0)<(S.updated||0))cloudSave();
+  ref=r;cloud=true;maybeOb();if(!sn.exists||(sn.data()?.updated||0)<(S.updated||0))cloudSave();
   const n=document.getElementById('syncnote');if(n)n.textContent='Дані синхронізуються з вашим акаунтом Claude і доступні на всіх ваших пристроях.';
 }catch(e){}})();
 
@@ -946,15 +973,17 @@ function tgSave(){if(!TG||!TG.CloudStorage)return;tgDirty.add('profile');tgDirty
   for(const k of tgDirty){let v;if(k==='profile')v=JSON.stringify({profile:S.profile,updated:S.updated,demo:!!S.demo});else{const d=S.days[k.slice(2)];if(!d)continue;v=JSON.stringify(d)}
     if(v.length<4000)try{TG.CloudStorage.setItem(k,v,e=>{if(e)toast('Telegram не зберіг запис. Перевірте інтернет')})}catch(e){}else toast('За цей день забагато записів, останні не збережено в Telegram')}
   tgFoods();tgDirty.clear()},800)}
-function tgLoad(){const cs=TG.CloudStorage;if(!cs||!TG.isVersionAtLeast||!TG.isVersionAtLeast('6.9'))return;
-  cs.getKeys((err,keys)=>{if(err||!keys||!keys.length){if(!S.demo){Object.keys(S.days).forEach(k=>tgDirty.add('d_'+k));tgSave()}return}
+function tgLoad(){const cs=TG.CloudStorage;if(!cs||!TG.isVersionAtLeast||!TG.isVersionAtLeast('6.9'))return maybeOb();
+  cs.getKeys((err,keys)=>{if(err||!keys||!keys.length){if(!S.demo){Object.keys(S.days).forEach(k=>tgDirty.add('d_'+k));tgSave()}if(!err)maybeOb();return}
     cs.getItems(keys,(e2,vals)=>{if(e2||!vals)return;try{const pr=vals.profile?JSON.parse(vals.profile):null;
       if(pr&&(pr.updated||0)>(S.updated||0)){const n={profile:pr.profile,days:{},updated:pr.updated};if(pr.demo)n.demo=true;
         for(const k of keys)if(k.startsWith('d_'))n.days[k.slice(2)]=JSON.parse(vals[k]);n.foods=[];for(let i=0;i<20;i++)if(vals['foods'+i]){tgF[i]=vals['foods'+i];n.foods.push(...JSON.parse(tgF[i]))}S=n;try{localStorage.setItem(LS,JSON.stringify(S))}catch(x){}render()}
-      else if((pr?.updated||0)<(S.updated||0)){Object.keys(S.days).forEach(k=>tgDirty.add('d_'+k));tgSave()}}catch(x){}})})}
-function tgInit(){TG=window.Telegram&&window.Telegram.WebApp;if(!TG||!TG.initData){TG=null;if(GATE)keyCheck();return}
+      else if((pr?.updated||0)<(S.updated||0)){Object.keys(S.days).forEach(k=>tgDirty.add('d_'+k));tgSave()}}catch(x){}maybeOb()})})}
+async function tgInit(){TG=window.Telegram&&window.Telegram.WebApp;if(!TG||!TG.initData){TG=null;if(GATE)keyCheck();return}
   if(GATE){const gu=TG.initDataUnsafe&&TG.initDataUnsafe.user;try{TG.ready();TG.expand()}catch(e){}
-    if(!gu||!ALLOW_TG.includes(gu.id)){LOCKID=gu?gu.id:null;LOCK='no';TG=null;render();return}LOCK=null}
+    const mine=gu&&ALLOW_TG.includes(gu.id);
+    if(API){try{const a=await api('/check',{});if(!a.ok){LOCKID=gu?gu.id:null;LOCK='no';TG=null;render();return}REM=a.rem||{}}catch(e){if(!mine){LOCKID=gu?gu.id:null;LOCK=e===401||e===403?'no':'net';TG=null;render();return}}}
+    else if(!mine){LOCKID=gu?gu.id:null;LOCK='no';TG=null;render();return}LOCK=null}
   try{TG.ready();TG.expand();const dark=TG.colorScheme==='dark';document.documentElement.dataset.theme=dark?'dark':'light';
     TG.setHeaderColor&&TG.setHeaderColor(dark?'#2a2243':'#e7ddf8');TG.setBackgroundColor&&TG.setBackgroundColor(dark?'#15121c':'#fdfbff');
     TG.onEvent&&TG.onEvent('themeChanged',()=>{document.documentElement.dataset.theme=TG.colorScheme==='dark'?'dark':'light'});
@@ -963,6 +992,7 @@ function tgInit(){TG=window.Telegram&&window.Telegram.WebApp;if(!TG||!TG.initDat
 if(/tgWebApp/.test(location.hash+location.search)||window.TelegramWebviewProxy||window.external&&'notify' in window.external){
   const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.onload=tgInit;sc.onerror=()=>{if(GATE)keyCheck()};document.head.appendChild(sc)}
 else if(GATE)keyCheck();
+else if(!(window.claude&&window.claude.use))setTimeout(maybeOb,0);
 
 render();
 }
