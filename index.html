@@ -17,7 +17,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:24px}
 h1,h2,h3{font-weight:900;line-height:1.08;letter-spacing:-.02em;margin:0}
 h1{font-size:clamp(28px,5vw,40px)}
 h2{font-size:24px;margin-bottom:12px}
@@ -51,7 +51,7 @@ button{cursor:pointer}
 .chip{min-height:38px;padding:0 12px;border-radius:19px;border:1.5px solid color-mix(in srgb,var(--fieldInk) 22%,transparent);background:transparent;color:var(--fieldInk);font-weight:700;font-size:15px}
 .chip[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
 main.wrap{padding-top:22px}
-section{margin-bottom:26px}
+section{margin-bottom:26px;scroll-margin-top:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
@@ -94,10 +94,13 @@ textarea{padding:10px;width:100%;min-height:120px;font-size:14px}
 .wlist button{border:0;background:transparent;width:30px;height:30px;color:var(--mut);font-size:18px}
 .banner .sp{flex:1 1 220px}
 .banner{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:10;padding-bottom:env(safe-area-inset-bottom,0)}
-.tabs button{border:0;background:transparent;min-height:60px;font-weight:800;font-size:14px;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.tabs button[aria-current=true]{color:var(--accInk)}
-.tabs svg{width:24px;height:24px}
+#burger{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:max(14px,calc((100vw - 1000px)/2 + 14px));width:48px;height:48px;border-radius:50%;border:0;background:var(--acc);display:grid;place-content:center;gap:5px;z-index:13;box-shadow:0 4px 14px rgba(60,30,130,.28)}#burger i{display:block;width:20px;height:2.5px;border-radius:2px;background:#fff;transition:transform .2s,opacity .2s}
+#burger[aria-expanded=true] i:nth-child(1){transform:translateY(7.5px) rotate(45deg)}#burger[aria-expanded=true] i:nth-child(2){opacity:0}#burger[aria-expanded=true] i:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+#burger{transition:translate .2s}#burger.away:not(:focus-visible){translate:0 -90px}
+#shade{position:fixed;inset:0;background:rgba(25,15,50,.5);z-index:11}
+.tabs{position:fixed;top:0;right:0;bottom:0;width:min(310px,84vw);background:var(--bg);z-index:12;padding:24px 14px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;transform:translateX(102%);visibility:hidden;transition:transform .22s ease,visibility .22s}.tabs.on{transform:none;visibility:visible;box-shadow:-10px 0 40px rgba(30,15,70,.25)}
+.mt{display:block;font-weight:900;font-size:22px;padding:2px 60px 18px 12px}.tabs button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 12px;border:0;border-radius:14px;background:none;font-weight:800;font-size:17px;text-align:left}.tabs button[aria-current=true]{background:var(--field);color:var(--accInk)}.tabs hr{border:0;border-top:1px solid var(--line);margin:10px 12px}.tabs svg{width:24px;height:24px;flex:none;color:var(--accInk)}.band h1{padding-right:62px}.band .top{padding-right:62px}.band .top h1{padding:0}
+@media(prefers-reduced-motion:reduce){.tabs,#burger i{transition:none}}
 .fig{position:relative;height:220px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{font-size:13px;fill:var(--mut)}
@@ -119,7 +122,7 @@ textarea{padding:10px;width:100%;min-height:120px;font-size:14px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
 .seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#2b2340;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25);width:max-content;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2b2340;color:#fff;border-radius:12px;padding:10px 12px 10px 16px;display:flex;gap:12px;align-items:center;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.25);width:max-content;max-width:92vw}
 .toast button{background:transparent;border:0;color:#cbb9ff;font-weight:800;min-height:36px}
 .gjump{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .gjump button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
@@ -155,13 +158,9 @@ textarea{padding:10px;width:100%;min-height:120px;font-size:14px}
 </head>
 <body>
 <div id="app"></div>
-<nav class="tabs" aria-label="Розділи">
-  <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/></svg>Сьогодні</button>
-  <button data-tab="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg>Історія</button>
-  <button data-tab="move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg>Рух</button>
-  <button data-tab="rules"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>Правила</button>
-  <button data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Профіль</button>
-</nav>
+<button id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+<div id="shade" class="hide"></div>
+<nav class="tabs" id="menu" aria-label="Розділи" inert><b class="mt">Моя тарілка</b><div id="mlist"></div></nav>
 <div id="toast" class="toast hide" role="status"><span id="tmsg"></span><button id="tundo">Скасувати</button></div>
 
 <script>
@@ -717,7 +716,7 @@ function renderToday(){const d=day(cur),pl=plan(),wg=waterGoal(),ml=waterMl(d),d
 const ropen=new Set();let sug=0;
 function ideas(d,eaten,kp){const w=whoOf(S.profile),care=w==='preg'||w==='nurse',t=d.type,kc=p=>Math.round(p[2].reduce((q,[n,g])=>q+NUT.get(n.toLowerCase())[5]*g/100,0));
   const card=(p,i,k)=>`<div class="idea"><div><b>${esc(p[1])}</b><span class="small mut">${kc(p)} ккал · ${p[2].map(([n,g])=>esc(n.toLowerCase())+' '+g+' г').join(', ')}</span>${p[4]?`<details data-r="${k}${i}" ${ropen.has(k+i)?'open':''}><summary>Рецепт, ${p[3]} хв</summary><ol>${p[4].split('|').map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`:''}</div><button class="btn" data-a="preadd" data-i="${i}">Додати</button></div>`;
-  const of=k=>PRE.map((p,i)=>[p,i]).filter(x=>x[0][0]===k);let h='<section><h2>Що приготувати</h2>';
+  const of=k=>PRE.map((p,i)=>[p,i]).filter(x=>x[0][0]===k);let h='<section id="sec-cook"><h2>Що приготувати</h2>';
   if(t==='normal'||care){const E=of('eve'),x=E[(Math.round(parseKey(cur).getTime()/864e5)+sug)%E.length];
     h+=`<div class="card"><h3>Вечеря на сьогодні</h3>${card(x[0],x[1],'s')}<div class="row"><span class="small mut">За день разом вийде ${Math.round(eaten+kc(x[0]))}${kp.goal?' з '+kp.goal:''} ккал</span><span class="sp"></span><button class="btn" data-a="sug">Інша страва</button></div></div><details class="card" data-r="alleve" ${ropen.has('alleve')?'open':''}><summary><b>Усі вечері з рецептами</b></summary>${E.map(x=>card(x[0],x[1],'e')).join('')}</details>`}
   if(!care&&t!=='cheat')h+=`<details class="card" data-r="menu" ${ropen.has('menu')||t!=='normal'?'open':''}><summary><b>${DAYT[t]} день: готове меню</b></summary><p class="small mut">Два прийоми разом дають близько 1400 ккал.${kp.goal>1500?' Ваша норма більша: збільште порції або додайте перекус на '+(kp.goal-1400)+' ккал.':''}</p>${of(t).map(x=>card(x[0],x[1],'m')).join('')}</details>`;
@@ -735,7 +734,7 @@ function tstop(){if(tmT)tmE+=(Date.now()-tmT)/1000;tmT=null;clearInterval(tmI);c
 /* ---------- обхвати ---------- */
 function measHtml(){const a=Object.keys(S.days).filter(k=>S.days[k].ms&&k<=TODAY).sort().map(k=>[k,S.days[k].ms]);
   const rows=MF.map(([i,n])=>{const v=a.filter(x=>x[1][i]);if(!v.length)return'';const f=v[0][1][i],l=v[v.length-1][1][i],q=Math.round((l-f)*10)/10;return`<tr><td>${n}</td><td class="num">${f}</td><td class="num"><b>${l}</b></td><td class="num">${v.length<2?'—':(q>0?'+':q<0?'−':'')+Math.abs(q)}</td></tr>`}).join('');
-  return`<section><h2>Обхвати</h2>${rows?`<table class="hist" style="margin-bottom:12px"><thead><tr><th>См</th><th class="num">Старт</th><th class="num">Зараз</th><th class="num">Зміна</th></tr></thead><tbody>${rows}</tbody></table>`:''}<div class="card"><div class="mform">${MF.map(([i,n])=>`<label>${n}, см<input id="${i}" inputmode="decimal"></label>`).join('')}<label>Дата<input id="md" type="date" max="${TODAY}" value="${TODAY}"></label></div><button class="btn pri" data-a="msave" style="margin-top:12px">Зберегти заміри</button><p class="small mut" style="margin:10px 0 0">Міряйте раз на 2 тижні, зранку до їжі, завжди в тих самих місцях.</p></div>
+  return`<section id="sec-tape"><h2>Обхвати</h2>${rows?`<table class="hist" style="margin-bottom:12px"><thead><tr><th>См</th><th class="num">Старт</th><th class="num">Зараз</th><th class="num">Зміна</th></tr></thead><tbody>${rows}</tbody></table>`:''}<div class="card"><div class="mform">${MF.map(([i,n])=>`<label>${n}, см<input id="${i}" inputmode="decimal"></label>`).join('')}<label>Дата<input id="md" type="date" max="${TODAY}" value="${TODAY}"></label></div><button class="btn pri" data-a="msave" style="margin-top:12px">Зберегти заміри</button><p class="small mut" style="margin:10px 0 0">Міряйте раз на 2 тижні, зранку до їжі, завжди в тих самих місцях.</p></div>
   ${a.length?`<div class="wlist">${a.slice().reverse().map(([k])=>`<span>${esc(fmtShort(k))}<button aria-label="Видалити заміри" data-a="mxdel" data-k="${k}">×</button></span>`).join('')}</div>`:''}</section>`}
 
 function renderHistory(){const keys=Object.keys(S.days).filter(k=>k<=TODAY).sort().reverse(),wg=waterGoal(),pl=plan();
@@ -803,7 +802,7 @@ function renderRules(q){q=(q||'').toLowerCase();
    <li>Утримання: 3 прийоми їжі, або порція +20% на 2 прийомах, або читміл 2 рази на тиждень з білковими днями після.</li>
    <li>Перекус або 3-й прийом потрібен тим, хто тренується (бажано білковий), людям з вагою від 100 кг, чоловікам, вагітним і мамам, що годують.</li></ul></section>
   <section><h2>Мої продукти</h2><details class="card" data-r="newf" ${ropen.has('newf')?'open':''}><summary><b>Додати свій продукт</b></summary><div class="mform" style="margin-top:10px"><label style="grid-column:1/-1">Назва<input id="nn" maxlength="60"></label><label style="grid-column:1/-1">Група<select id="ng">${Object.entries(G).map(([k,v])=>`<option value="${k}" ${k==='O'?'selected':''}>${v[0]}</option>`).join('')}</select></label>${[['nk','Ккал на 100 г'],['np','Білки, г'],['nf','Жири, г'],['nc','Вуглеводи, г']].map(([i,n])=>`<label>${n}<input id="${i}" inputmode="decimal"></label>`).join('')}</div><button class="btn pri" data-a="fsave" style="margin-top:12px">Зберегти продукт</button><p class="small mut" style="margin:10px 0 0">Цифри є на етикетці. Збережений продукт з’явиться в пошуку.</p></details></section>
-  <section><h2>Продукти, грамовка і калорії</h2><p class="small mut">Калорії на 100 г. Основа — база USDA, готові страви — з таблиць калорійності. «Приблизно» означає, що похибка може бути 15–25%, бо все залежить від рецепта.</p><input id="rq" placeholder="Пошук: рис, риба, молочне…" value="${esc(q)}" style="width:100%;max-width:420px;margin-bottom:10px">
+  <section id="sec-food"><h2>Продукти, грамовка і калорії</h2><p class="small mut">Калорії на 100 г. Основа — база USDA, готові страви — з таблиць калорійності. «Приблизно» означає, що похибка може бути 15–25%, бо все залежить від рецепта.</p><input id="rq" placeholder="Пошук: рис, риба, молочне…" value="${esc(q)}" style="width:100%;max-width:420px;margin-bottom:10px">
   <div class="gjump">${Object.keys(G).filter(g=>rows.some(c=>c[1]===g)).map(g=>`<button data-a="gjump" data-g="${g}"><i class="dot" style="background:${G[g][1]}"></i>${G[g][0]}</button>`).join('')}</div>
   <div class="gcards">${Object.keys(G).filter(g=>rows.some(c=>c[1]===g)).map(g=>`<div class="gcard" id="g-${g}" style="--gc:${G[g][1]}"><div class="ghead"><h3>${G[g][0]}</h3><span class="small">${rows.filter(c=>c[1]===g).length} прод.</span></div>${GN[g]?`<p class="gnote">${GN[g]}</p>`:''}
    <ul class="glist">${rows.filter(c=>c[1]===g).map(c=>`<li><span>${esc(c[0])}<br><small class="mut">${Math.round(c[5])} ккал · Б ${c[6]} · Ж ${c[7]} · В ${c[8]}${c[9]==='A'?' · приблизно':''}</small></span><span style="text-align:right"><b>${range(c)}</b>${c[9]==='M'?`<br><button class="btn ghost" style="padding:0" data-a="fdel" data-n="${esc(c[0])}">Видалити</button>`:''}</span></li>`).join('')}</ul></div>`).join('')||'<p class="mut">Нічого не знайдено</p>'}</div><p class="small mut">${plan().extra?'Грамовку вже збільшено для чоловіків (+100 г).':'Чоловікам — до всієї грамовки +50–100 г.'}</p></section></main>`;
@@ -820,7 +819,12 @@ const nf=v=>parseFloat(String(v).replace(',','.'));
 function obCheck(){if(ob.step!==2)return'';if(!(nf(ob.h)>=120&&nf(ob.h)<=220))return'Зріст: від 120 до 220 см';if(!(nf(ob.w)>=30&&nf(ob.w)<=300))return'Вага: від 30 до 300 кг';if(!(nf(ob.a)>=10&&nf(ob.a)<=100))return'Вік: від 10 до 100 років';return''}
 function obProfile(){const p={...(S.demo?{}:S.profile),name:ob.name,height:Math.round(nf(ob.h)),weight:nf(ob.w),age:Math.round(nf(ob.a)),phase:ob.phase,active:ob.active,kcal:null};setWho(p,ob.who);return p}
 function obPlan(own){const keep=S.profile;S.profile=obProfile();if(own)S.profile.kcal=nf(ob.kcal)||null;const k=kcalPlan();S.profile=keep;return k}
-function renderOb(){const nav=document.querySelector('.tabs');if(nav)nav.style.display='none';const pick=(f,o)=>`<div class="opts" role="group">${o.map(([v,l,t])=>`<button data-a="obset" data-f="${f}" data-v="${v}" aria-pressed="${String(ob[f])===String(v)}"><b>${l}</b>${t?`<span>${t}</span>`:''}</button>`).join('')}</div>`;
+const IC={today:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/>',history:'<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>',move:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',rules:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',cook:'<path d="M4 11h16v3a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7zM8 7V3M12 7V3M16 7V3"/>',tape:'<path d="M3 8h18v8H3zM7 8v4M11 8v3M15 8v4M19 8v3"/>',food:'<path d="M12 8c-5-3-9 1-7 7 1 4 4 6 7 5 3 1 6-1 7-5 2-6-2-10-7-7zM12 8c0-3 1-4 3-5"/>',bell:'<path d="M6 17V11a6 6 0 0 1 12 0v6l2 1H4zM10 21h4"/>'};
+function drawMenu(){const it=(ic,l,t,go,day)=>`<button data-tab="${t}" ${go?`data-go="${go}"`:`aria-current="${tab===t}"`} ${day?'data-day="1"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[ic]}</svg>${l}</button>`;
+  document.getElementById('mlist').innerHTML=it('today','Сьогодні','today','',1)+it('history','Історія й вага','history')+it('move','Тренування','move')+it('rules','Правила','rules')+it('profile','Профіль','profile')+'<hr>'+it('cook','Меню та рецепти','today','sec-cook',1)+it('tape','Обхвати','history','sec-tape')+it('food','Продукти й калорії','rules','sec-food')+(API&&TG&&REM?it('bell','Нагадування','profile','sec-rem'):'')}
+function menuSet(on){const m=document.getElementById('menu');m.classList.toggle('on',on);m.inert=!on;document.getElementById('shade').classList.toggle('hide',!on);const b=document.getElementById('burger');b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Закрити меню':'Меню');if(on)m.querySelector('button').focus()}
+function navShow(on){document.getElementById('burger').style.display=on?'':'none';if(!on)menuSet(false)}
+function renderOb(){navShow(false);const pick=(f,o)=>`<div class="opts" role="group">${o.map(([v,l,t])=>`<button data-a="obset" data-f="${f}" data-v="${v}" aria-pressed="${String(ob[f])===String(v)}"><b>${l}</b>${t?`<span>${t}</span>`:''}</button>`).join('')}</div>`;
   const k=ob.step===4?obPlan(true):null,base=ob.step===4?obPlan(false):null;
   const B={1:`<h1>Давайте знайомитись</h1><p class="mut">Кілька запитань, і трекер порахує вашу норму.</p><label>Як вас звати<input id="obn" value="${esc(ob.name)}" maxlength="40" autocomplete="off"></label><b>Хто веде трекер</b>${pick('who',WHO)}`,
   2:`<h1>Ваші дані</h1><p class="mut">Від них залежать калорії, білок і вода.</p><label>Зріст, см<input id="obh" inputmode="numeric" value="${esc(ob.h)}" placeholder="170"></label><label>Вага, кг<input id="obw" inputmode="decimal" value="${esc(ob.w)}" placeholder="75"></label><label>Вік, років<input id="oba" inputmode="numeric" value="${esc(ob.a)}" placeholder="30"></label>`,
@@ -848,7 +852,7 @@ let REM=null;
 const api=(path,body)=>fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:TG0().initData,...body})}).then(x=>{if(!x.ok)throw x.status;return x.json()});
 const TG0=()=>window.Telegram.WebApp;
 const RT=[['water','Вода','10:00, 12:30, 15:00, 17:00, 19:30'],['meal','Прийоми їжі','12:00, 18:00'],['train','Тренування, Пн–Сб','16:30'],['weigh','Зважування','09:00']];
-function remHtml(){if(!API||!TG||!REM)return'';return`<section><h2>Нагадування</h2><div class="card">${RT.map(([k,n,def])=>{const x=REM[k]||{on:false,t:def};return`<div class="remr"><label class="check"><input type="checkbox" id="ron-${k}" ${x.on?'checked':''}><span><b>${n}</b></span></label><input id="rt-${k}" aria-label="${n}: години" value="${esc(x.t||def)}"></div>`}).join('')}<button class="btn pri" data-a="remsave" style="width:100%;margin-top:10px">Зберегти нагадування</button><p class="small mut" style="margin:10px 0 0">Бот напише вам у чат. Кілька годин пишіть через кому.</p></div></section>`}
+function remHtml(){if(!API||!TG||!REM)return'';return`<section id="sec-rem"><h2>Нагадування</h2><div class="card">${RT.map(([k,n,def])=>{const x=REM[k]||{on:false,t:def};return`<div class="remr"><label class="check"><input type="checkbox" id="ron-${k}" ${x.on?'checked':''}><span><b>${n}</b></span></label><input id="rt-${k}" aria-label="${n}: години" value="${esc(x.t||def)}"></div>`}).join('')}<button class="btn pri" data-a="remsave" style="width:100%;margin-top:10px">Зберегти нагадування</button><p class="small mut" style="margin:10px 0 0">Бот напише вам у чат. Кілька годин пишіть через кому.</p></div></section>`}
 async function remSave(b){const o={};for(const[k,n]of RT){const t=document.getElementById('rt-'+k).value.split(/[,;\s]+/).filter(Boolean),on=document.getElementById('ron-'+k).checked;if(t.length>12||t.some(x=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(x))||on&&!t.length){toast(n+': пишіть години так: 09:00, 12:30');return}o[k]={on,t:t.join(', ')}}
   b.disabled=true;try{await api('/rem',{rem:o,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});REM=o;toast('Нагадування збережено')}catch(e){toast('Не вдалося зберегти. Перевірте інтернет')}b.disabled=false}
 let resetArm=false,cloud=null;
@@ -862,12 +866,12 @@ async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncod
 async function keyCheck(){let ok=false;try{const q=new URLSearchParams(location.search).get('key');const k=q||localStorage.getItem('mt_key');
   if(k&&await sha(k)===KEY_H){ok=true;try{localStorage.setItem('mt_key',k)}catch(e){}if(q)history.replaceState(null,'',location.pathname)}}catch(e){}
   LOCK=ok?null:'no';render();if(ok)maybeOb()}
-function showLock(){const nav=document.querySelector('.tabs');if(nav)nav.style.display='none';
+function showLock(){navShow(false);
   app.innerHTML=LOCK==='wait'?'<main class="wrap"><p class="mut" style="text-align:center;margin-top:30vh">Перевіряємо доступ…</p></main>'
   :`<main class="wrap" style="text-align:center;padding-top:18vh"><div style="font-size:48px">🔒</div><h1>Доступ закрито</h1><p class="mut">Це особистий трекер.</p>${LOCK==='net'?'<p>Не вдалося перевірити доступ. Перевірте інтернет і відкрийте ще раз.</p>':''}${LOCKID&&API&&LOCK==='no'?'<button class="btn pri" data-a="ask">Попросити доступ</button>':''}${LOCKID?`<p class="small mut" style="margin-top:40px">Ваш Telegram ID: ${LOCKID}</p>`:''}</main>`}
 
-function render(){if(LOCK)return showLock();if(ob)return renderOb();const nav=document.querySelector('.tabs');if(nav)nav.style.display='';
-  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab));
+function render(){if(LOCK)return showLock();if(ob)return renderOb();navShow(true);
+  drawMenu();
   if(tab==='today')renderToday();else if(tab==='history')renderHistory();else if(tab==='rules')renderRules();else if(tab==='move')renderMove();else renderProfile()}
 
 /* ---------- події ---------- */
@@ -950,7 +954,11 @@ app.addEventListener('keydown',e=>{const t=e.target;if(ob&&e.key==='Enter'&&t.ta
 app.addEventListener('click',e=>{const l=e.target.closest('a[href^=http]');if(l&&TG&&TG.openLink){e.preventDefault();TG.openLink(l.href)}});
 app.addEventListener('toggle',e=>{const k=e.target.dataset?.r;if(k)e.target.open?ropen.add(k):ropen.delete(k)},true);
 document.addEventListener('click',e=>{if(!e.target.closest('.add'))document.querySelectorAll('.sugg').forEach(s=>s.classList.add('hide'))});
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;if(tab==='today')cur=cur||TODAY;render();scrollTo(0,0)});
+const burger=document.getElementById('burger'),menu=document.getElementById('menu'),shade=document.getElementById('shade');
+let sy=0,calm=0,hand=0;for(const x of['wheel','touchmove'])addEventListener(x,()=>hand=Date.now(),{passive:true});addEventListener('scroll',()=>{const y=scrollY,on=menu.classList.contains('on');if(Math.abs(y-sy)<8)return;burger.classList.toggle('away',!on&&y>sy&&y>90&&Date.now()>calm&&Date.now()-hand<1500);sy=y},{passive:true});
+burger.onclick=()=>menuSet(!menu.classList.contains('on'));shade.onclick=()=>menuSet(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('on')){menuSet(false);burger.focus()}});
+menu.onclick=e=>{const b=e.target.closest('button');if(!b)return;menuSet(false);calm=Date.now()+500;tab=b.dataset.tab;if(b.dataset.day)cur=TODAY;render();const el=b.dataset.go&&document.getElementById(b.dataset.go);if(el)el.scrollIntoView({block:'start'});else scrollTo(0,0)};
 
 /* ---------- синхронізація з акаунтом (якщо доступна) ---------- */
 let ref=null,busy=false,pending=false;
