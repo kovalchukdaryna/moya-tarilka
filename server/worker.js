@@ -118,6 +118,24 @@ export function due(all, when) {
   }
   return out;
 }
+// Фото й опис бота. Щоб змінити: оновити текст тут або telegram/avatar.jpg і збільшити LOOK.
+const LOOK = 1;
+const ABOUT = "Привіт! Це «Моя тарілка» 🍽\n\nТут легко бачити, що ти їси за день і чого бракує.\n\n🥗 записуй їжу, воду й вагу\n🍳 дивись, чи вистачає овочів і білка\n🍲 бери ідеї для вечері разом із рецептом\n🔔 став нагадування, щоб не забути поїсти чи попити води\n\nБез складних таблиць: трекер сам підкаже, що додати, а чого взяти менше.\n\nТрекер закритий, тож спершу попроси доступ. Натисни «Старт», і почнемо 👇";
+const SHORT = "Їжа, вода й вага в одному місці. Трекер підкаже, чого бракує у твоїй тарілці 🥗";
+async function look(env) {
+  if ((await env.DB.get('look')) === String(LOOK)) return '';
+  const bad = [], ok = (n, r) => { if (!r?.ok) bad.push(n + ': ' + (r?.description || 'помилка')); };
+  ok('опис', await tg(env, 'setMyDescription', { description: ABOUT }));
+  ok('короткий опис', await tg(env, 'setMyShortDescription', { short_description: SHORT }));
+  const img = await fetch(APP + 'telegram/avatar.jpg?v=' + LOOK);
+  if (!img.ok) bad.push('фото: не знайдено на сайті');
+  else {
+    const f = new FormData(); f.set('photo', JSON.stringify({ type: 'static', photo: 'attach://a' })); f.set('a', new Blob([await img.arrayBuffer()], { type: 'image/jpeg' }), 'avatar.jpg');
+    ok('фото', await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/setMyProfilePhoto`, { method: 'POST', body: f }).then(r => r.json()));
+  }
+  if (!bad.length) await env.DB.put('look', String(LOOK));
+  return bad.length ? ' Не оновлено: ' + bad.join('; ') : ' Фото й опис оновлено.';
+}
 // Підключає бота до цього сервера один раз, при першому зверненні.
 async function hook(env, origin) {
   if ((await env.DB.get('hook')) === origin + '#2') return true;
@@ -150,7 +168,7 @@ export default {
       const all = await get(env, 'rem', {}); all[u.id] = { rem: cleanRem(b.rem), tz }; await put(env, 'rem', all);
       return json({ ok: true });
     }
-    if (url.pathname === '/') return new Response(await hook(env, url.origin) ? 'Готово! Бот підключено. Напишіть боту /start.' : 'Telegram не прийняв токен. Перевірте BOT_TOKEN.', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    if (url.pathname === '/') return new Response(await hook(env, url.origin) ? 'Готово! Бот підключено. Напишіть боту /start.' + await look(env) : 'Telegram не прийняв токен. Перевірте BOT_TOKEN.', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
     return new Response('', { status: 404 });
   },
   async scheduled(ev, env) {
