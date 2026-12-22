@@ -835,7 +835,7 @@ let resetArm=false,cloud=null;
 
 /* ---------- Доступ: на сайті (github.io) трекер відкривається лише власниці ---------- */
 const GATE=/github\.io$/.test(location.hostname);
-const ALLOW_TG=[]; // Telegram ID, яким дозволено відкривати трекер
+const ALLOW_TG=[8528713263]; // Telegram ID, яким дозволено відкривати трекер
 const KEY_H='d720a4fdffe7793cd8d8a0cf7b46a17af2bcedfdca6e4b7f93483ac16b04add9'; // хеш особистого ключа для браузера
 let LOCK=GATE?'wait':null,LOCKID=null;
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
