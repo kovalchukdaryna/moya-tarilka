@@ -844,7 +844,7 @@ function renderProfile(){const p=S.demo?{name:S.profile.name}:S.profile,wg=water
    <textarea id="io" class="hide" placeholder="Вставте сюди скопійовану резервну копію і натисніть «Відновити» ще раз"></textarea><p id="iomsg" class="small mut"></p></details></section></main>`}
 
 /* ---------- сервер бота: доступ і нагадування (server/worker.js). Поки API порожній, працює список ALLOW_TG ---------- */
-const API='';
+const API='https://moya-tarilka.kovalchukdarya99.workers.dev';
 let REM=null;
 const api=(path,body)=>fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:TG0().initData,...body})}).then(x=>{if(!x.ok)throw x.status;return x.json()});
 const TG0=()=>window.Telegram.WebApp;
