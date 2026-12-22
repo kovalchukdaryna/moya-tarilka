@@ -44,6 +44,12 @@ async function revoke(env, id) {
   const r = await get(env, 'rem', {}); if (r[id]) { delete r[id]; await put(env, 'rem', r); }
   return name;
 }
+// Людина виходить сама: прибираємо доступ і нагадування, власниці приходить повідомлення.
+async function leave(env, u) {
+  await env.DB.delete('ask:' + u.id);
+  if (await revoke(env, u.id)) await tg(env, 'sendMessage', { chat_id: ADMIN, text: `${nameOf(u)} — вихід із «Моєї тарілки». Доступ прибрано.` });
+}
+const leaveBtn = [{ text: 'Вийти й видалити мої дані', web_app: { url: APP + '?leave=1' } }];
 const openBtn = { inline_keyboard: [[{ text: 'Відкрити «Мою тарілку»', web_app: { url: APP } }]] };
 const adminKb = { resize_keyboard: true, keyboard: [
   [{ text: '➕ Додати людину', request_users: { request_id: 1, user_is_bot: false, max_quantity: 10, request_name: true, request_username: true } }],
@@ -63,6 +69,8 @@ async function askAccess(env, u) {
   return 'sent';
 }
 async function update(env, up) {
+  const mc = up.my_chat_member; // людина видалила або заблокувала бота
+  if (mc) { if (mc.chat?.type === 'private' && mc.new_chat_member?.status === 'kicked' && mc.from.id !== ADMIN) await leave(env, mc.from); return; }
   const cb = up.callback_query;
   if (cb) {
     const [act, idS] = String(cb.data || '').split(':'), id = Number(idS), msg = cb.message?.message_id;
@@ -91,7 +99,8 @@ async function update(env, up) {
     await say('Тут ви керуєте доступом до трекера.', adminKb);
     return say('А це сам трекер:', openBtn);
   }
-  if (await allowed(env, m.from.id)) return say('Вітаємо в «Моїй тарілці»!', openBtn);
+  if (/^\/leave/.test(m.text || '')) return say('Щоб видалити свої записи, доступ і нагадування, натисніть кнопку й підтвердьте.', { inline_keyboard: [leaveBtn] });
+  if (await allowed(env, m.from.id)) return say('Вітаємо в «Моїй тарілці»!', { inline_keyboard: [...openBtn.inline_keyboard, leaveBtn] });
   return say('Це закритий трекер. Можна попросити доступ у власниці.', { inline_keyboard: [[{ text: 'Попросити доступ', callback_data: 'ask:0' }]] });
 }
 export function cleanRem(r) {
@@ -111,12 +120,12 @@ export function due(all, when) {
 }
 // Підключає бота до цього сервера один раз, при першому зверненні.
 async function hook(env, origin) {
-  if ((await env.DB.get('hook')) === origin) return true;
-  const r = await tg(env, 'setWebhook', { url: origin + '/tg', secret_token: hex(await hmac(env.BOT_TOKEN, 'hook')), allowed_updates: ['message', 'callback_query'] });
+  if ((await env.DB.get('hook')) === origin + '#2') return true;
+  const r = await tg(env, 'setWebhook', { url: origin + '/tg', secret_token: hex(await hmac(env.BOT_TOKEN, 'hook')), allowed_updates: ['message', 'callback_query', 'my_chat_member'] });
   if (!r.ok) return false;
-  await tg(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Відкрити трекер' }] });
+  await tg(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Відкрити трекер' }, { command: 'leave', description: 'Вийти й видалити мої дані' }] });
   await tg(env, 'setMyCommands', { commands: [{ command: 'start', description: 'Меню' }, { command: 'people', description: 'Хто має доступ' }], scope: { type: 'chat', chat_id: ADMIN } });
-  await env.DB.put('hook', origin); return true;
+  await env.DB.put('hook', origin + '#2'); return true;
 }
 export default {
   async fetch(req, env) {
@@ -129,10 +138,11 @@ export default {
       try { await update(env, await req.json()); } catch (e) { console.log('update', e.message); }
       return new Response('ok');
     }
-    if (req.method === 'POST' && ['/check', '/ask', '/rem'].includes(url.pathname)) {
+    if (req.method === 'POST' && ['/check', '/ask', '/rem', '/leave'].includes(url.pathname)) {
       const b = await req.json().catch(() => null), u = b && await verify(b.initData, env.BOT_TOKEN);
       if (!u) return json({ ok: false }, 401);
       if (url.pathname === '/ask') return json({ ok: true, state: await askAccess(env, u) });
+      if (url.pathname === '/leave') { if (u.id !== ADMIN) await leave(env, u); return json({ ok: true }); }
       const ok = await allowed(env, u.id);
       if (url.pathname === '/check') return json(ok ? { ok, rem: (await get(env, 'rem', {}))[u.id]?.rem || {} } : { ok });
       if (!ok) return json({ ok: false }, 403);
