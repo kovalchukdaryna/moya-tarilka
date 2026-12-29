@@ -1,4 +1,4 @@
-// Сервер бота «Моя тарілка» для Cloudflare Workers.
+// Сервер бота «Мій ритм» (раніше «Моя тарілка») для Cloudflare Workers.
 // Потрібно: секрет BOT_TOKEN, сховище KV з назвою DB, розклад (Cron) "* * * * *".
 // Що робить: дає й забирає доступ, приймає запити на доступ, надсилає нагадування.
 const ADMIN = 8528713263;
@@ -37,7 +37,7 @@ const allowed = async (env, id) => id === ADMIN || !!(await people(env))[id];
 async function grant(env, id, name) {
   const p = await people(env); p[id] = { name, at: new Date().toISOString().slice(0, 10) };
   await put(env, 'people', p); await env.DB.delete('ask:' + id);
-  return tg(env, 'sendMessage', { chat_id: id, text: 'Доступ до «Моєї тарілки» відкрито. Натисніть кнопку, щоб почати.', reply_markup: openBtn });
+  return tg(env, 'sendMessage', { chat_id: id, text: 'Доступ до «Мого ритму» відкрито. Натисніть кнопку, щоб почати.', reply_markup: openBtn });
 }
 async function revoke(env, id) {
   const p = await people(env), name = p[id]?.name; delete p[id]; await put(env, 'people', p);
@@ -47,10 +47,10 @@ async function revoke(env, id) {
 // Людина виходить сама: прибираємо доступ і нагадування, власниці приходить повідомлення.
 async function leave(env, u) {
   await env.DB.delete('ask:' + u.id);
-  if (await revoke(env, u.id)) await tg(env, 'sendMessage', { chat_id: ADMIN, text: `${nameOf(u)} — вихід із «Моєї тарілки». Доступ прибрано.` });
+  if (await revoke(env, u.id)) await tg(env, 'sendMessage', { chat_id: ADMIN, text: `${nameOf(u)} — вихід із «Мого ритму». Доступ прибрано.` });
 }
 const leaveBtn = [{ text: 'Вийти й видалити мої дані', web_app: { url: APP + '?leave=1' } }];
-const openBtn = { inline_keyboard: [[{ text: 'Відкрити «Мою тарілку»', web_app: { url: APP } }]] };
+const openBtn = { inline_keyboard: [[{ text: 'Відкрити «Мій ритм»', web_app: { url: APP } }]] };
 const adminKb = { resize_keyboard: true, keyboard: [
   [{ text: '➕ Додати людину', request_users: { request_id: 1, user_is_bot: false, max_quantity: 10, request_name: true, request_username: true } }],
   [{ text: '👥 Хто має доступ' }]] };
@@ -64,7 +64,7 @@ async function askAccess(env, u) {
   if (await allowed(env, u.id)) return 'ok';
   if (await env.DB.get('ask:' + u.id)) return 'wait';
   await put(env, 'ask:' + u.id, { name: nameOf(u) }, { expirationTtl: 86400 });
-  await tg(env, 'sendMessage', { chat_id: ADMIN, text: `${nameOf(u)} просить доступ до «Моєї тарілки».\nID: ${u.id}`,
+  await tg(env, 'sendMessage', { chat_id: ADMIN, text: `${nameOf(u)} просить доступ до «Мого ритму».\nID: ${u.id}`,
     reply_markup: { inline_keyboard: [[{ text: '✓ Дати доступ', callback_data: 'yes:' + u.id }, { text: '✕ Відмовити', callback_data: 'no:' + u.id }]] } });
   return 'sent';
 }
@@ -100,7 +100,7 @@ async function update(env, up) {
     return say('А це сам трекер:', openBtn);
   }
   if (/^\/leave/.test(m.text || '')) return say('Щоб видалити свої записи, доступ і нагадування, натисніть кнопку й підтвердьте.', { inline_keyboard: [leaveBtn] });
-  if (await allowed(env, m.from.id)) return say('Вітаємо в «Моїй тарілці»!', { inline_keyboard: [...openBtn.inline_keyboard, leaveBtn] });
+  if (await allowed(env, m.from.id)) return say('Вітаємо в «Моєму ритмі»!', { inline_keyboard: [...openBtn.inline_keyboard, leaveBtn] });
   return say('Це закритий трекер. Можна попросити доступ у власниці.', { inline_keyboard: [[{ text: 'Попросити доступ', callback_data: 'ask:0' }]] });
 }
 export function cleanRem(r) {
@@ -119,12 +119,15 @@ export function due(all, when) {
   return out;
 }
 // Фото й опис бота. Щоб змінити: оновити текст тут або telegram/avatar.jpg і збільшити LOOK.
-const LOOK = 1;
-const ABOUT = "Привіт! Це «Моя тарілка» 🍽\n\nТут легко бачити, що ти їси за день і чого бракує.\n\n🥗 записуй їжу, воду й вагу\n🍳 дивись, чи вистачає овочів і білка\n🍲 бери ідеї для вечері разом із рецептом\n🔔 став нагадування, щоб не забути поїсти чи попити води\n\nБез складних таблиць: трекер сам підкаже, що додати, а чого взяти менше.\n\nТрекер закритий, тож спершу попроси доступ. Натисни «Старт», і почнемо 👇";
+const LOOK = 2;
+const NAME = "Мій ритм";
+const ABOUT = "Привіт! Це «Мій ритм» 🌿\n\nТут легко бачити, що ти їси за день і чого бракує.\n\n🥗 записуй їжу, воду й вагу\n🍳 дивись, чи вистачає овочів і білка\n🍲 бери ідеї для вечері разом із рецептом\n🔔 став нагадування, щоб не забути поїсти чи попити води\n\nБез складних таблиць: трекер сам підкаже, що додати, а чого взяти менше.\n\nТрекер закритий, тож спершу попроси доступ. Натисни «Старт», і почнемо 👇";
 const SHORT = "Їжа, вода й вага в одному місці. Трекер підкаже, чого бракує у твоїй тарілці 🥗";
 async function look(env) {
   if ((await env.DB.get('look')) === String(LOOK)) return '';
   const bad = [], ok = (n, r) => { if (!r?.ok) bad.push(n + ': ' + (r?.description || 'помилка')); };
+  ok('імʼя', await tg(env, 'setMyName', { name: NAME }));
+  ok('кнопка меню', await tg(env, 'setChatMenuButton', { menu_button: { type: 'web_app', text: NAME, web_app: { url: APP } } }));
   ok('опис', await tg(env, 'setMyDescription', { description: ABOUT }));
   ok('короткий опис', await tg(env, 'setMyShortDescription', { short_description: SHORT }));
   const img = await fetch(APP + 'telegram/avatar.jpg?v=' + LOOK);
@@ -134,7 +137,7 @@ async function look(env) {
     ok('фото', await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/setMyProfilePhoto`, { method: 'POST', body: f }).then(r => r.json()));
   }
   if (!bad.length) await env.DB.put('look', String(LOOK));
-  return bad.length ? ' Не оновлено: ' + bad.join('; ') : ' Фото й опис оновлено.';
+  return bad.length ? ' Не оновлено: ' + bad.join('; ') : ' Імʼя, фото й опис оновлено.';
 }
 // Підключає бота до цього сервера один раз, при першому зверненні.
 async function hook(env, origin) {
