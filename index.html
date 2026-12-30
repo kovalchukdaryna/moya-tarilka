@@ -308,6 +308,8 @@ input[type=checkbox]{box-shadow:none;border-radius:4px;accent-color:var(--acc)}.
 .wsum{display:flex;align-items:baseline;gap:10px}.wsum .big{font-size:44px;line-height:1}
 
 .mvc h3{margin:4px 0}.mvc p{margin:6px 0 10px}.mvn{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.mvn button{text-align:left;min-height:60px;padding:10px 16px;border:0;border-radius:18px;background:var(--bg);color:var(--ink)}.mvn b,.mvn small{display:block}.mvn small{color:var(--mut);font-size:14px;margin-top:2px}.mvn button[aria-pressed=true]{background:var(--acc);color:var(--on)}.mvn button[aria-pressed=true] small{color:inherit}.mvw{padding-left:12px;border-left:3px solid var(--warn)}
+
+.phm{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.phm button{min-height:44px;padding:0 16px;border-radius:22px;background:none;border:1.5px solid color-mix(in srgb,currentColor 35%,transparent);color:var(--ink);font-size:15px}
 </style>
 </head>
 <body>
@@ -421,6 +423,10 @@ const CAT=[
 ["Сочевиця суха",'P',0,0,0,352,24.6,1.1,63.4,'U',"",0],
 ["Нут варений",'P',0,0,0,164,8.9,2.6,27.4,'U',"",0],
 ["Уха",'P',250,300,0,70,8.5,2.2,4.4,'T',"",0],
+["Свинячі вушка тушковані",'PF',100,200,0,166,16,10.8,0.2,'U',"",0],
+["Свинячі ніжки варені",'PF',100,200,0,238,21.9,16.1,0,'U',"",0],
+["Язик свинячий варений",'PF',100,200,0,271,24.1,18.6,0,'U',"",0],
+["Нирки свинячі тушковані",'PF',100,200,0,151,25.4,4.7,0,'U',"",0],
 ["Свинина запечена",'PF',100,150,0,248,27.1,14.7,0,'U',"",0],
 ["Свиняча вирізка запечена",'PF',100,150,0,147,26,4,0,'U',"",0],
 ["Яловичина тушкована",'PF',150,250,0,228,31.4,11.4,0,'U',"",0],
@@ -1085,18 +1091,20 @@ const phEq=(a,b)=>{let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;return 
 const PHA=[[/^кур(к|ятин)/,'Куряче філе готове'],[/^картопл/,'Картопля варена'],[/^макарон|^паст[аиу]$/,'Макарони твердих сортів варені'],[/^сир$/,'Сир твердий'],[/^вівсянк/,'Каша вівсяна на воді']];
 function phHint(L,hint){const list=L.slice(),W={один:1,одна:1,одне:1,два:2,дві:2,три:3,чотири:4},P=[];
   for(const x of hint.replace(/(\d),(\d)/g,'$1.$2').split(/[,;\n+]|\s+(?:і|й|та)\s+/i)){const c=x.trim();if(!c)continue;if(!phW(c).length&&/\d/.test(c)&&P.length)P[P.length-1]+=' '+c;else P.push(c)}
-  for(const c of P){const w=phW(c);if(!w.length)continue;const hit=n=>{const k=phW(n);return w.filter(x=>k.some(y=>phEq(x,y))).length};
+  for(const c of P){const w=phW(c);if(!w.length){const n=/(\d+(?:\.\d+)?)\s*(кг)?/i.exec(c);if(n&&list.length===1){const g=Math.round(+n[1]*(n[2]?1000:1));if(g>=15&&g<=3000)list[0]={...list[0],g,ed:true}}continue}const hit=n=>{const k=phW(n);return w.filter(x=>k.some(y=>phEq(x,y))).length};
     if(/(^|\s)(без|не|нема|немає)(\s|$)/i.test(c)){for(let i=list.length;i--;)if(hit(list[i].n))list.splice(i,1);continue}
     let cat=null,cs=0;if(w.length===1){const a=PHA.find(x=>x[0].test(w[0]));if(a){cat=phCat(a[1]);cs=1.6}}
     if(!cat)for(const x of ALL()){const h=hit(x[0]);if(!h)continue;const f=phEq(phW(x[0])[0]||'',w[0]);if(!f&&h<2)continue;const v=h+(f?.5:0)-(/сух(а|ий|і)|сир(і|а)$/i.test(x[0])&&!/сух|сир/i.test(c)?.4:0)-x[0].length/500;if(v>cs){cat=x;cs=v}}
     let at=-1,as=0;list.forEach((x,i)=>{const h=hit(x.n);if(h>as){at=i;as=h}});
     const num=c.match(/(\d+(?:\.\d+)?)\s*(кг|г|мл)?/i),wd=Object.keys(W).find(k=>new RegExp('(^|\\s)'+k+'(\\s|$)','i').test(c)),cnt=num&&!num[2]&&+num[1]<15?+num[1]:wd?W[wd]:0;
     let g=num&&(num[2]||+num[1]>=15)?+num[1]*(/кг/i.test(num[2]||'')?1000:1):0;if(/лож/i.test(c))g=(cnt||1)*(/чайн/i.test(c)?5:15);else if(!g&&cnt&&cat&&cat[11])g=cnt*cat[11];g=Math.round(g);
-    if(at>-1){const better=cat&&hit(cat[0])>as;list[at]={...list[at],sure:true,...(better?{n:cat[0],ok:true}:{}),...(g?{g}:{})}}
+    if(at>-1){const better=cat&&hit(cat[0])>as;list[at]={...list[at],sure:true,...(better?{n:cat[0],ok:true}:{}),...(g?{g,ed:true}:{})}}
     else if(cat)list.push({n:cat[0],g:g||100,sure:!!g,ok:true});
     else if(g)list.push({n:c.replace(/[\d.]+\s*(кг|г|мл)?\S*/i,'').trim().slice(0,60)||c,g,sure:false,ok:false})}
   return list}
 /* страви немає в каталозі: беремо приблизні калорії від моделі */
+const pgOf=n=>(S.profile.pg||{})[String(n).toLowerCase().slice(0,40)]||0;
+function pgSave(L){const q={...(S.profile.pg||{})};let f=0;for(const i of L)if(i.ed&&i.g>0&&i.n){const k=i.n.toLowerCase().slice(0,40);delete q[k];q[k]=i.g;f=1}if(!f)return;const a=Object.entries(q).slice(-30);S.profile.pg=Object.fromEntries(a)}
 const phC=i=>phCat(i.n)||(i.nu&&i.n===i.nn?[i.n,'O',0,0,cbOf('O'),...i.nu,'M']:null);
 async function phRun(){const h=document.getElementById('phh');if(h)PH.hint=h.value.trim();PH.busy=true;PH.err='';phDraw();const me=PH;
   try{if(!TG)throw'tg';const x=await fetch(API+'/photo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:TG0().initData,img:PH.img,hint:PH.hint,names:ALL().map(c=>c[0])})}).then(z=>z.json());if(!x.ok)throw x.why||'ai';if(PH!==me)return;PH.list=x.foods.map(f=>{const c=phCat(f.n);return{n:c?c[0]:f.n,nn:f.n,nu:f.nu,g:f.g,sure:f.sure&&!!c,ok:!!c}});if(PH.hint)PH.list=phHint(PH.list,PH.hint);PH.ask=x.ask;if(!PH.list.length)PH.err='Їжі на фото не видно. Напишіть, що в тарілці, або зробіть інше фото.'}
@@ -1104,16 +1112,16 @@ async function phRun(){const h=document.getElementById('phh');if(h)PH.hint=h.val
   PH.busy=false;phDraw()}
 function phDraw(){const d=document.getElementById('phd');if(!PH){if(d.open)d.close();return}const L=PH.list,sum=(L||[]).reduce((t,i)=>{const c=phC(i);return t+(c?c[5]*i.g/100:0)},0);
   d.innerHTML=`<div class="phx"><h2>Що в тарілці?</h2><button class="x" data-p="close" aria-label="Закрити">×</button></div><img src="${PH.img}" alt="Ваше фото тарілки">
-  ${L&&L.length?`<p class="small mut">Перевірте назви й грами. Крапкою позначено те, у чому трекер не впевнений.</p><ul class="phl">${L.map((i,j)=>`<li class="${i.sure?'':'q'}"><input list="phn" data-p="n" data-j="${j}" value="${esc(i.n)}" aria-label="Продукт"><input inputmode="numeric" data-p="g" data-j="${j}" value="${i.g}" aria-label="Грами"><button class="x" data-p="del" data-j="${j}" aria-label="Прибрати">×</button><small>${(c=>c?Math.round(c[5]*i.g/100)+' ккал'+(c[9]==='M'&&!phCat(i.n)?', приблизно':''):'Немає в списку: оберіть схожий продукт')(phC(i))}</small></li>`).join('')}</ul><button class="btn ghost" data-p="plus">+ Додати продукт</button>${PH.ask?`<p class="phq">${esc(PH.ask)}</p>`:''}`:''}
-  <label class="phh">${L&&L.length?'Щось не так? Напишіть, що в тарілці':'Можна підказати, що в тарілці'}<input id="phh" maxlength="300" value="${esc(PH.hint)}" placeholder="гречка, курка, ложка олії"></label>${PH.err?`<p class="oberr" role="alert">${PH.err}</p>`:''}
+  ${L&&L.length?`<p class="small mut">Грами трекер оцінює на око. Зважили страву — впишіть точну вагу, і наступного разу він її запропонує.</p><ul class="phl">${L.map((i,j)=>`<li class="${i.sure?'':'q'}"><input list="phn" data-p="n" data-j="${j}" value="${esc(i.n)}" aria-label="Продукт"><input inputmode="numeric" data-p="g" data-j="${j}" value="${i.g}" aria-label="Грами"><button class="x" data-p="del" data-j="${j}" aria-label="Прибрати">×</button><small>${(c=>c?Math.round(c[5]*i.g/100)+' ккал'+(c[9]==='M'&&!phCat(i.n)?', приблизно':''):'Немає в списку: оберіть схожий продукт')(phC(i))}</small><div class="phm"><button data-p="mul" data-v=".8" data-j="${j}" aria-label="Менше: ${esc(i.n)}">Менше</button><button data-p="mul" data-v="1.25" data-j="${j}" aria-label="Більше: ${esc(i.n)}">Більше</button>${(q=>q&&q!==i.g?`<button data-p="last" data-j="${j}">Минулого разу ${q} г</button>`:'')(pgOf(i.n))}</div></li>`).join('')}</ul><button class="btn ghost" data-p="plus">+ Додати продукт</button>${PH.ask?`<p class="phq">${esc(PH.ask)}</p>`:''}`:''}
+  <label class="phh">${L&&L.length?'Щось не так? Напишіть, що в тарілці':'Можна підказати, що в тарілці'}<input id="phh" maxlength="300" value="${esc(PH.hint)}" placeholder="свинячі вушка 248 г, без олії"></label>${PH.err?`<p class="oberr" role="alert">${PH.err}</p>`:''}
   <div class="phb"><button class="btn ${L&&L.length?'':'pri'}" data-p="run" ${PH.busy?'disabled':''}>${PH.busy?'Дивлюся на тарілку…':L?'Перерахувати':'Розпізнати'}</button>${L&&L.length?`<button class="btn pri" data-p="add" ${PH.busy?'disabled':''}>Додати, ${Math.round(sum)} ккал</button>`:''}</div>
   <p class="small mut">Калорії з фото приблизні: олію й соус не видно. Фото йде лише на розпізнавання і не зберігається.</p><datalist id="phn">${ALL().map(c=>`<option value="${esc(c[0])}">`).join('')}</datalist>`;if(!d.open)d.showModal()}
 function phAdd(){const L=PH.list.map(i=>[phC(i),i.g]).filter(x=>x[0]&&x[1]>0);if(!L.length){PH.err='Оберіть продукти зі списку';phDraw();return}if(L.length<PH.list.length){PH.err='Один із продуктів не знайдено. Оберіть схожий зі списку або приберіть рядок.';phDraw();return}
   const d=day(cur),hm=nowHM(),mn=t=>+t.slice(0,2)*60+ +t.slice(3);snap();let m=d.meals.slice().reverse().find(x=>cur!==TODAY||Math.abs(mn(hm)-mn(x.time))<=90);if(!m){m={id:uid(),kind:'meal',time:cur===TODAY?hm:'13:00',items:[]};d.meals.push(m);d.meals.sort((x,y)=>x.time.localeCompare(y.time))}
-  for(const[c,g]of L){const e=m.items.find(x=>x.n===c[0]);if(e)e.g+=g;else m.items.push(toItem(c,g))}PH=null;phDraw();commit('Додано з фото. Прийом о '+m.time)}
+  for(const[c,g]of L){const e=m.items.find(x=>x.n===c[0]);if(e)e.g+=g;else m.items.push(toItem(c,g))}if(!S.demo)pgSave(PH.list);PH=null;phDraw();commit('Додано з фото. Прийом о '+m.time)}
 document.getElementById('phf').addEventListener('change',e=>{phFile(e.target.files[0]);e.target.value=''});
-{const d=document.getElementById('phd');d.addEventListener('close',()=>{PH=null});d.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b||b.tagName==='INPUT')return;const p=b.dataset.p;const h=document.getElementById('phh');if(h&&PH)PH.hint=h.value.trim();if(p==='close'){PH=null;phDraw()}else if(p==='run')phRun();else if(p==='add')phAdd();else if(p==='del'){PH.list.splice(+b.dataset.j,1);phDraw()}else if(p==='plus'){PH.list.push({n:'',g:100,sure:true});phDraw();[...d.querySelectorAll('[data-p=n]')].pop().focus()}});
-d.addEventListener('change',e=>{const p=e.target.dataset.p,j=+e.target.dataset.j;if(!PH||!p)return;const h=document.getElementById('phh');PH.hint=h.value.trim();if(p==='n'){PH.list[j].n=e.target.value.trim();PH.list[j].sure=true;PH.err=''}else if(p==='g')PH.list[j].g=Math.min(3000,Math.max(1,parseInt(e.target.value,10)||PH.list[j].g));phDraw()})}
+{const d=document.getElementById('phd');d.addEventListener('close',()=>{PH=null});d.addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b||b.tagName==='INPUT')return;const p=b.dataset.p;const h=document.getElementById('phh');if(h&&PH)PH.hint=h.value.trim();if(p==='close'){PH=null;phDraw()}else if(p==='run')phRun();else if(p==='add')phAdd();else if(p==='mul'){const i=PH.list[+b.dataset.j];i.g=Math.min(3000,Math.max(5,Math.round(i.g*+b.dataset.v/10)*10||10));i.ed=true;phDraw()}else if(p==='last'){const i=PH.list[+b.dataset.j];i.g=pgOf(i.n);i.ed=true;phDraw()}else if(p==='del'){PH.list.splice(+b.dataset.j,1);phDraw()}else if(p==='plus'){PH.list.push({n:'',g:100,sure:true});phDraw();[...d.querySelectorAll('[data-p=n]')].pop().focus()}});
+d.addEventListener('change',e=>{const p=e.target.dataset.p,j=+e.target.dataset.j;if(!PH||!p)return;const h=document.getElementById('phh');PH.hint=h.value.trim();if(p==='n'){PH.list[j].n=e.target.value.trim();PH.list[j].sure=true;PH.err=''}else if(p==='g'){PH.list[j].g=Math.min(3000,Math.max(1,parseInt(e.target.value,10)||PH.list[j].g));PH.list[j].ed=true}phDraw()})}
 function renderProfile(){const p=S.demo?{name:S.profile.name}:S.profile,wg=waterGoal(),k=S.demo?{txt:''}:kcalPlan(),miss=obNeed();
   app.innerHTML=`<div class="band"><div class="wrap"><div class="who"><span class="ava">${esc((p.name||'М').trim().charAt(0).toUpperCase())}</span><div><h1>${p.name?esc(p.name):'Профіль'}</h1><p>${p.phase==='keep'?'Підтримка ваги':'Схуднення'}</p></div></div>
    <div class="trio"><div><b>${p.weight?String(p.weight).replace('.',','):'—'}</b><span>кг</span></div><div><b>${k.goal||'—'}</b><span>ккал на день</span></div><div><b>${S.demo?'—':(wg.goal/1000).toFixed(1).replace('.',',')}</b><span>л води</span></div></div></div></div>
