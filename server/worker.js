@@ -96,6 +96,7 @@ async function photo(env, id, b) {
   if (id !== ADMIN && n >= PHOTOS) return [{ ok: false, why: 'limit' }, 429];
   const names = (Array.isArray(b.names) ? b.names : []).map(x => String(x).slice(0, 60)).slice(0, 320).join('; ').slice(0, 9000), hint = String(b.hint || '').slice(0, 300);
   const text = `You estimate food on a plate photo for a Ukrainian food diary. List each separate food you can really see and its cooked weight in grams. Use plate and cutlery size to judge the portion.
+Weights to compare with: one palm-size piece of meat or fish is 120-150 g; a heap of meat pieces or stew over a third of a plate is 220-300 g; meat with cartilage, skin, bone or sauce is dense and heavy; a full side of cooked grain or potato is 180-250 g; a whole main plate of food is 350-500 g.
 Choose "name" exactly from this list when it is the same food: ${names}
 If the food is not in the list, write its ordinary Ukrainian name (for example "Млинці"), never a different food from the list. "per100" is kcal, protein, fat and carbs in 100 g of that food. Never list food you cannot see, except food the person names below.
 "sure" is false when you are guessing. "question" is one short question in Ukrainian about what the photo cannot show (oil, sauce, filling), or "".
